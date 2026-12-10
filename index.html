@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متابع حفظ القرآن الكريم الشهري | جزء لكل شهر</title>
+    <!-- تحميل مكتبة Tailwind CSS للتصميم المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Amiri للآيات والعناوين وخط Tajawal لواجهة المستخدم -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        quran: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* تنسيقات مخصصة للخطوط والتأثيرات البصرية والطباعة */
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f4f7f5;
+            background-image: radial-gradient(#0f513212 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .quran-text {
+            font-family: 'Amiri', serif;
+        }
+
+        /* تنسيق مربع الاختيار التفاعلي */
+        .custom-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.35rem;
+            height: 1.35rem;
+            border: 2px solid #0f5132;
+            border-radius: 0.375rem;
+            background-color: #ffffff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .custom-checkbox:hover {
+            border-color: #059669;
+            background-color: #ecfdf5;
+            transform: scale(1.06);
+        }
+
+        .custom-checkbox:checked {
+            background-color: #0f5132;
+            border-color: #0f5132;
+        }
+
+        .custom-checkbox:checked::after {
+            content: '';
+            width: 0.4rem;
+            height: 0.75rem;
+            border: solid #ffffff;
+            border-width: 0 2.5px 2.5px 0;
+            transform: rotate(45deg);
+            margin-bottom: 2px;
+        }
+
+        /* تنسيق خاص للطباعة بحجم A4 */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm 12mm;
+            }
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                font-size: 10pt !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 6px !important;
+                margin-bottom: 10px !important;
+                padding: 10px !important;
+                break-inside: avoid;
+            }
+            table {
+                font-size: 9pt !important;
+            }
+            th, td {
+                padding: 4px 6px !important;
+            }
+            input[type="text"], textarea, select {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                resize: none !important;
+            }
+            .custom-checkbox {
+                width: 14px !important;
+                height: 14px !important;
+                border-radius: 2px !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen pb-12">
+
+    <!-- شريط التنقل العلوي والأدوات (يُخفى عند الطباعة) -->
+    <header class="no-print bg-gradient-to-l from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-lg sticky top-0 z-30 border-b border-amber-500/30">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <!-- الشعار والعنوان -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shadow-inner">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">متابع حفظ القرآن الكريم الشهري</h1>
+                    <p class="text-xs text-emerald-200">خطة جزء واحد شهريًا • 8 أرباع (ربعان أسبوعيًا)</p>
+                </div>
+            </div>
+
+            <!-- أزرار التحكم السريعة -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span id="saveIndicator" class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-emerald-950/60 text-emerald-200 px-3 py-1.5 rounded-lg border border-emerald-700/50 transition-opacity duration-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span>محفوظ تلقائيًا</span>
+                </span>
+
+                <button onclick="openResetModal()" class="px-3 py-2 rounded-xl bg-emerald-800/80 hover:bg-red-900/80 text-emerald-100 hover:text-white text-xs sm:text-sm font-medium border border-emerald-700/60 transition flex items-center gap-1.5" title="تصفير بيانات الجزء الحالي">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span class="hidden md:inline">إعادة ضبط الجزء</span>
+                </button>
+
+                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    <span>طباعة البطاقة (A4)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- الحاوية الرئيسية -->
+    <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-6 print-container">
+
+        <!-- ترويسة خاصة بالطباعة فقط -->
+        <div class="hidden print-only border-b-2 border-emerald-900 pb-3 mb-4">
+            <div class="flex justify-between items-end">
+                <div>
+                    <h1 class="quran-text text-2xl font-bold text-emerald-900">برنامج المتابعة الشهرية لحفظ القرآن الكريم</h1>
+                    <p class="text-xs text-slate-600 mt-0.5">الخطة: حفظ جزء كامل (8 أرباع) شهريًا بمعدل ربعين في الأسبوع</p>
+                </div>
+                <div class="text-left text-xs space-y-1 border border-slate-300 rounded p-2 bg-slate-50">
+                    <div><strong class="text-emerald-900">الجزء:</strong> <span id="printJuzName">الجزء الأول</span></div>
+                    <div><strong class="text-emerald-900">الشهر:</strong> <span id="printMonthName">—</span></div>
+                    <div><strong class="text-emerald-900">نسبة الإنجاز:</strong> <span id="printProgressText">0%</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- لوحة اختيار الجزء والشهر ونسبة الإنجاز (تُخفى عناصر التحكم عند الطباعة وتُستبدل بالترويسة أعلاه) -->
+        <section class="no-print bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-6 mb-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                
+                <!-- التنقل بين الأجزاء -->
+                <div class="lg:col-span-5 space-y-2">
+                    <label for="juzSelector" class="block text-xs font-bold text-emerald-900 uppercase tracking-wider">اختر الجزء القرآني (1 - 30)</label>
+                    <div class="flex items-center gap-2">
+                        <button onclick="changeJuz(-1)" id="prevJuzBtn" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition disabled:opacity-40" title="الجزء السابق">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                        
+                        <select id="juzSelector" onchange="selectJuz(this.value)" class="w-full bg-emerald-50/60 border border-emerald-200 text-emerald-950 font-bold text-sm sm:text-base rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition cursor-pointer">
+                            <!-- تُملأ الخيارات تلقائيًا عبر JavaScript -->
+                        </select>
+
+                        <button onclick="changeJuz(1)" id="nextJuzBtn" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition disabled:opacity-40" title="الجزء التالي">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- اسم الشهر والمعلومات -->
+                <div class="lg:col-span-3 space-y-2">
+                    <label for="monthInput" class="block text-xs font-bold text-emerald-900 uppercase tracking-wider">الشهر / التاريخ المستهدف</label>
+                    <input type="text" id="monthInput" oninput="saveMeta('month', this.value)" placeholder="مثال: رمضان 1448 هـ / مارس" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                </div>
+
+                <!-- شريط التقدم المرئي للجزء -->
+                <div class="lg:col-span-4 bg-gradient-to-br from-emerald-50 to-amber-50/40 rounded-xl p-3.5 border border-emerald-200/70">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-xs font-bold text-emerald-900">إنجاز الجزء الحالي</span>
+                        <span id="progressPercentage" class="text-sm font-extrabold text-emerald-800">0%</span>
+                    </div>
+                    <div class="w-full bg-emerald-200/60 rounded-full h-3 overflow-hidden p-0.5">
+                        <div id="progressBar" class="bg-gradient-to-l from-emerald-600 to-emerald-800 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between items-center mt-2 text-[11px] text-slate-600">
+                        <span id="quartersCompletedText">0 من 8 أرباع مكتملة</span>
+                        <span id="totalJuzCompletedBadge" class="font-semibold text-amber-700">الأجزاء المنجزة: 0/30</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بطاقة تعريفية بالجزء المختار والسور -->
+            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-sm">
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-900 text-amber-300 font-quran text-base font-bold" id="juzTitleDisplay">الجزء الأول</span>
+                    <span class="text-slate-600 font-medium" id="juzSurahsDisplay">الفاتحة (1) — البقرة (141)</span>
+                </div>
+                <div class="text-xs text-slate-500 flex items-center gap-4">
+                    <span>المقدار: <strong>حزبان (8 أرباع)</strong></span>
+                    <span>المعدل: <strong>ربعان أسبوعيًا</strong></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم الأول: جدول إنجاز أرباع الجزء الثمانية -->
+        <section class="print-card bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-6 mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-emerald-950 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+                        أولًا: جدول إنجاز أرباع الجزء الثمانية (4 أسابيع)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">يُعرض مطلع كل ربع تلقائيًا؛ حدد يوم الحفظ وأشّر على مراحل الإتقان الثلاث لكل ربع</p>
+                </div>
+                <span class="no-print text-xs bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full font-medium border border-emerald-200">
+                    24 مرحلة إتقان في الشهر
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-right text-sm">
+                    <thead>
+                        <tr class="bg-emerald-900 text-white">
+                            <th class="py-3 px-3 rounded-tr-xl border border-emerald-800 text-center w-28">الأسبوع</th>
+                            <th class="py-3 px-2 border border-emerald-800 text-center w-20">الربع</th>
+                            <th class="py-3 px-3 border border-emerald-800">مطلع الربع وموضعه في المصحف</th>
+                            <th class="py-3 px-2 border border-emerald-800 text-center w-32">يوم الحفظ</th>
+                            <th class="py-3 px-2 border border-emerald-800 text-center w-24">حفظ جديد</th>
+                            <th class="py-3 px-2 border border-emerald-800 text-center w-24">تثبيت وصلاة</th>
+                            <th class="py-3 px-2 rounded-tl-xl border border-emerald-800 text-center w-24">ربط ومراجعة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="quartersTableBody" class="divide-y divide-slate-200">
+                        <!-- يتم توليد صفوف الأرباع الثمانية تلقائيًا عبر JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- القسم الثاني: بطاقة الانضباط الأسبوعي (7 أيام × 4 أسابيع) -->
+        <section class="print-card bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-6 mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-emerald-950 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>
+                        ثانيًا: بطاقة الانضباط الأسبوعي (المتابعة اليومية لـ 7 أيام)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">يومان للحفظ الجديد (مظللان بالأخضر) وبقية الأيام للتثبيت والربط والمراجعة التراكمية</p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-center text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 text-emerald-950 font-bold">
+                            <th class="py-2.5 px-3 border border-slate-200 text-right w-28 bg-slate-50">الأسبوع / اليوم</th>
+                            <th class="py-2.5 px-2 border border-slate-200 bg-emerald-100/80 text-emerald-900">
+                                <div>اليوم 1</div>
+                                <div class="text-[11px] font-normal text-emerald-800">حفظ الربع 1</div>
+                            </th>
+                            <th class="py-2.5 px-2 border border-slate-200">
+                                <div>اليوم 2</div>
+                                <div class="text-[11px] font-normal text-slate-500">تثبيت + استماع</div>
+                            </th>
+                            <th class="py-2.5 px-2 border border-slate-200 bg-emerald-100/80 text-emerald-900">
+                                <div>اليوم 3</div>
+                                <div class="text-[11px] font-normal text-emerald-800">حفظ الربع 2</div>
+                            </th>
+                            <th class="py-2.5 px-2 border border-slate-200">
+                                <div>اليوم 4</div>
+                                <div class="text-[11px] font-normal text-slate-500">ربط الربعين</div>
+                            </th>
+                            <th class="py-2.5 px-2 border border-slate-200">
+                                <div>اليوم 5</div>
+                                <div class="text-[11px] font-normal text-slate-500">مراجعة قريبة</div>
+                            </th>
+                            <th class="py-2.5 px-2 border border-slate-200">
+                                <div>اليوم 6</div>
+                                <div class="text-[11px] font-normal text-slate-500">مراجعة قديمة</div>
+                            </th>
+                            <th class="py-2.5 px-2 border border-slate-200">
+                                <div>اليوم 7</div>
+                                <div class="text-[11px] font-normal text-slate-500">تفقد وتلاوة</div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="routineTableBody" class="divide-y divide-slate-200">
+                        <!-- يتم توليد أسابيع الانضباط الأربعة عبر JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- القسم الثالث: التقييم الختامي والملاحظات -->
+        <section class="print-card bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-6">
+            <div class="pb-3 mb-4 border-b border-slate-200">
+                <h2 class="text-base sm:text-lg font-bold text-emerald-950 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+                    ثالثًا: التقييم الختامي وإغلاق الجزء
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                <!-- تقييم التسميع الكامل -->
+                <div class="md:col-span-5 bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                    <span class="block text-xs font-bold text-emerald-900 mb-3">تسميع الجزء كاملًا غيبًا في نهاية الشهر:</span>
+                    <div class="space-y-2.5 text-sm">
+                        <label class="flex items-center gap-2.5 cursor-pointer">
+                            <input type="radio" name="juzRating" value="excellent" onchange="saveMeta('rating', this.value)" class="w-4 h-4 accent-emerald-800">
+                            <span class="font-medium text-slate-800">متقن تمامًا (جاهز للجزء التالي)</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 cursor-pointer">
+                            <input type="radio" name="juzRating" value="good" onchange="saveMeta('rating', this.value)" class="w-4 h-4 accent-emerald-800">
+                            <span class="font-medium text-slate-800">جيد (يحتاج مراجعة وتثبيتًا إضافيًا)</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 cursor-pointer">
+                            <input type="radio" name="juzRating" value="repeat" onchange="saveMeta('rating', this.value)" class="w-4 h-4 accent-emerald-800">
+                            <span class="font-medium text-slate-800">يُعاد تسميعه قبل الانتقال</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- ملاحظات المتشابهات ومواضع التردد -->
+                <div class="md:col-span-7 space-y-2">
+                    <label for="juzNotes" class="block text-xs font-bold text-emerald-900">ملاحظات الآيات المتشابهة ومواضع التردد:</label>
+                    <textarea id="juzNotes" rows="3" oninput="saveMeta('notes', this.value)" placeholder="دوّن هنا أرقام الآيات أو الكلمات التي تحتاج إلى تركيز ومراجعة إضافية..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition"></textarea>
+                </div>
+            </div>
+
+            <!-- قواعد التثبيت -->
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div><strong class="text-emerald-900">قاعدة الانتقال:</strong> لا تبدأ في جزء الشهر الجديد إلا بعد سرد أرباع هذا الجزء الثمانية متتالية غيبًا أو في صلاة النافلة.</div>
+                <div class="text-slate-400">مصحف المدينة المنورة (240 ربعًا)</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة تأكيد إعادة الضبط (بديل مخصص لـ confirm) -->
+    <div id="resetModal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center gap-3 text-red-700 mb-3">
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">إعادة ضبط بيانات الجزء</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                هل أنت متأكد من رغبتك في مسح جميع علامات الحفظ والمراجعة والملاحظات المسجلة لـ <strong id="modalJuzName" class="text-emerald-900">الجزء الحالي</strong>؟ لن تتأثر بقية الأجزاء.
+            </p>
+            <div class="flex items-center justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition">إلغاء</button>
+                <button onclick="confirmResetCurrentJuz()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-sm transition">نعم، مسح البيانات</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // قاعدة بيانات الأجزاء الثلاثين وأرباعها الثمانية حسب مصحف المدينة المنورة
+        const QURAN_JUZ_DATA = [
+            {
+                id: 1, name: "الجزء الأول (آلـم)", surahs: "الفاتحة (1) — البقرة (141)",
+                quarters: [
+                    "الربع 1: بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ (الفاتحة 1 - البقرة 25)",
+                    "الربع 2: إِنَّ اللَّهَ لَا يَسْتَحْيِي أَنْ يَضْرِبَ مَثَلًا (البقرة 26 - 43)",
+                    "الربع 3: أَتَأْمُرُونَ النَّاسَ بِالْبِرِّ (البقرة 44 - 59)",
+                    "الربع 4: وَإِذِ اسْتَسْقَىٰ مُوسَىٰ لِقَوْمِهِ (البقرة 60 - 74)",
+                    "الربع 5: أَفَتَطْمَعُونَ أَنْ يُؤْمِنُوا لَكُمْ (البقرة 75 - 91)",
+                    "الربع 6: وَلَقَدْ جَاءَكُمْ مُوسَىٰ بِالْبَيِّنَاتِ (البقرة 92 - 105)",
+                    "الربع 7: مَا نَنْسَخْ مِنْ آيَةٍ أَوْ نُنْسِهَا (البقرة 106 - 123)",
+                    "الربع 8: وَإِذِ ابْتَلَىٰ إِبْرَاهِيمَ رَبُّهُ بِكَلِمَاتٍ (البقرة 124 - 141)"
+                ]
+            },
+            {
+                id: 2, name: "الجزء الثاني (سيقول)", surahs: "البقرة (142 — 252)",
+                quarters: [
+                    "الربع 1: سَيَقُولُ السُّفَهَاءُ مِنَ النَّاسِ (البقرة 142 - 157)",
+                    "الربع 2: إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ (البقرة 158 - 176)",
+                    "الربع 3: لَيْسَ الْبِرَّ أَنْ تُوَلُّوا وُجُوهَكُمْ (البقرة 177 - 188)",
+                    "الربع 4: يَسْأَلُونَكَ عَنِ الْأَهِلَّةِ (البقرة 189 - 202)",
+                    "الربع 5: وَاذْكُرُوا اللَّهَ فِي أَيَّامٍ مَعْدُودَاتٍ (البقرة 203 - 218)",
+                    "الربع 6: يَسْأَلُونَكَ عَنِ الْخَمْرِ وَالْمَيْسِرِ (البقرة 219 - 232)",
+                    "الربع 7: وَالْوَالِدَاتُ يُرْضِعْنَ أَوْلَادَهُنَّ (البقرة 233 - 242)",
+                    "الربع 8: أَلَمْ تَرَ إِلَى الَّذِينَ خَرَجُوا مِنْ دِيَارِهِمْ (البقرة 243 - 252)"
+                ]
+            },
+            {
+                id: 3, name: "الجزء الثالث (تلك الرسل)", surahs: "البقرة (253) — آل عمران (92)",
+                quarters: [
+                    "الربع 1: تِلْكَ الرُّسُلُ فَضَّلْنَا بَعْضَهُمْ عَلَىٰ بَعْضٍ (البقرة 253 - 262)",
+                    "الربع 2: قَوْلٌ مَعْرُوفٌ وَمَغْفِرَةٌ (البقرة 263 - 271)",
+                    "الربع 3: لَيْسَ عَلَيْكَ هُدَاهُمْ (البقرة 272 - 282)",
+                    "الربع 4: وَإِنْ كُنْتُمْ عَلَىٰ سَفَرٍ (البقرة 283 - 286)",
+                    "الربع 5: الم ۝ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ (آل عمران 1 - 14)",
+                    "الربع 6: قُلْ أَؤُنَبِّئُكُمْ بِخَيْرٍ مِنْ ذَٰلِكُمْ (آل عمران 15 - 32)",
+                    "الربع 7: إِنَّ اللَّهَ اصْطَفَىٰ آدَمَ وَنُوحًا (آل عمران 33 - 51)",
+                    "الربع 8: فَلَمَّا أَحَسَّ عِيسَىٰ مِنْهُمُ الْكُفْرَ (آل عمران 52 - 74)"
+                ]
+            },
+            {
+                id: 4, name: "الجزء الرابع (لن تنالوا)", surahs: "آل عمران (93) — النساء (23)",
+                quarters: [
+                    "الربع 1: لَنْ تَنَالُوا الْبِرَّ حَتَّىٰ تُنْفِقُوا (آل عمران 92 - 112)",
+                    "الربع 2: لَيْسُوا سَوَاءً مِنْ أَهْلِ الْكِتَابِ (آل عمران 113 - 132)",
+                    "الربع 3: وَسَارِعُوا إِلَىٰ مَغْفِرَةٍ مِنْ رَبِّكُمْ (آل عمران 133 - 152)",
+                    "الربع 4: إِذْ تُصْعِدُونَ وَلَا تَلْوُونَ عَلَىٰ أَحَدٍ (آل عمران 153 - 170)",
+                    "الربع 5: يَسْتَبْشِرُونَ بِنِعْمَةٍ مِنَ اللَّهِ (آل عمران 171 - 185)",
+                    "الربع 6: لَتُبْلَوُنَّ فِي أَمْوَالِكُمْ وَأَنْفُسِكُمْ (آل عمران 186 - 200)",
+                    "الربع 7: يَا أَيُّهَا النَّاسُ اتَّقُوا رَبَّكُمُ (النساء 1 - 11)",
+                    "الربع 8: وَلَكُمْ نِصْفُ مَا تَرَكَ أَزْوَاجُكُمْ (النساء 12 - 23)"
+                ]
+            },
+            {
+                id: 5, name: "الجزء الخامس (والمحصنات)", surahs: "النساء (24 — 147)",
+                quarters: [
+                    "الربع 1: وَالْمُحْصَنَاتُ مِنَ النِّسَاءِ (النساء 24 - 35)",
+                    "الربع 2: وَاعْبُدُوا اللَّهَ وَلَا تُشْرِكُوا بِهِ شَيْئًا (النساء 36 - 57)",
+                    "الربع 3: إِنَّ اللَّهَ يَأْمُرُكُمْ أَنْ تُؤَدُّوا الْأَمَانَاتِ (النساء 58 - 73)",
+                    "الربع 4: فَلْيُقَاتِلْ فِي سَبِيلِ اللَّهِ (النساء 74 - 87)",
+                    "الربع 5: فَمَا لَكُمْ فِي الْمُنَافِقِينَ فِئَتَيْنِ (النساء 88 - 99)",
+                    "الربع 6: وَمَنْ يُهَاجِرْ فِي سَبِيلِ اللَّهِ (النساء 100 - 113)",
+                    "الربع 7: لَا خَيْرَ فِي كَثِيرٍ مِنْ نَجْوَاهُمْ (النساء 114 - 134)",
+                    "الربع 8: يَا أَيُّهَا الَّذِينَ آمَنُوا كُونُوا قَوَّامِينَ بِالْقِسْطِ (النساء 135 - 147)"
+                ]
+            },
+            {
+                id: 6, name: "الجزء السادس (لا يحب الله)", surahs: "النساء (148) — المائدة (81)",
+                quarters: [
+                    "الربع 1: لَا يُحِبُّ اللَّهُ الْجَهْرَ بِالسُّوءِ (النساء 148 - 162)",
+                    "الربع 2: إِنَّا أَوْحَيْنَا إِلَيْكَ كَمَا أَوْحَيْنَا إِلَىٰ نُوحٍ (النساء 163 - 176)",
+                    "الربع 3: يَا أَيُّهَا الَّذِينَ آمَنُوا أَوْفُوا بِالْعُقُودِ (المائدة 1 - 11)",
+                    "الربع 4: وَلَقَدْ أَخَذَ اللَّهُ مِيثَاقَ بَنِي إِسْرَائِيلَ (المائدة 12 - 26)",
+                    "الربع 5: وَاتْلُ عَلَيْهِمْ نَبَأَ ابْنَيْ آدَمَ بِالْحَقِّ (المائدة 27 - 40)",
+                    "الربع 6: يَا أَيُّهَا الرَّسُولُ لَا يَحْزُنْكَ (المائدة 41 - 50)",
+                    "الربع 7: يَا أَيُّهَا الَّذِينَ آمَنُوا لَا تَتَّخِذُوا الْيَهُودَ وَالنَّصَارَىٰ (المائدة 51 - 66)",
+                    "الربع 8: يَا أَيُّهَا الرَّسُولُ بَلِّغْ مَا أُنْزِلَ إِلَيْكَ (المائدة 67 - 81)"
+                ]
+            },
+            {
+                id: 7, name: "الجزء السابع (وإذا سمعوا)", surahs: "المائدة (82) — الأنعام (110)",
+                quarters: [
+                    "الربع 1: لَتَجِدَنَّ أَشَدَّ النَّاسِ عَدَاوَةً (المائدة 82 - 96)",
+                    "الربع 2: جَعَلَ اللَّهُ الْكَعْبَةَ الْبَيْتَ الْحَرَامَ (المائدة 97 - 108)",
+                    "الربع 3: يَوْمَ يَجْمَعُ اللَّهُ الرُّسُلَ (المائدة 109 - 120)",
+                    "الربع 4: الْحَمْدُ لِلَّهِ الَّذِي خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ (الأنعام 1 - 18)",
+                    "الربع 5: قُلْ أَيُّ شَيْءٍ أَكْبَرُ شَهَادَةً (الأنعام 19 - 35)",
+                    "الربع 6: إِنَّمَا يَسْتَجِيبُ الَّذِينَ يَسْمَعُونَ (الأنعام 36 - 58)",
+                    "الربع 7: وَعِنْدَهُ مَفَاتِحُ الْغَيْبِ لَا يَعْلَمُهَا إِلَّا هُوَ (الأنعام 59 - 73)",
+                    "الربع 8: وَإِذْ قَالَ إِبْرَاهِيمُ لِأَبِيهِ آزَرَ (الأنعام 74 - 94)"
+                ]
+            },
+            {
+                id: 8, name: "الجزء الثامن (ولو أننا)", surahs: "الأنعام (111) — الأعراف (87)",
+                quarters: [
+                    "الربع 1: وَلَوْ أَنَّنَا نَزَّلْنَا إِلَيْهِمُ الْمَلَائِكَةَ (الأنعام 111 - 126)",
+                    "الربع 2: لَهُمْ دَارُ السَّلَامِ عِنْدَ رَبِّهِمْ (الأنعام 127 - 140)",
+                    "الربع 3: وَهُوَ الَّذِي أَنْشَأَ جَنَّاتٍ مَعْرُوشَاتٍ (الأنعام 141 - 150)",
+                    "الربع 4: قُلْ تَعَالَوْا أَتْلُ مَا حَرَّمَ رَبُّكُمْ عَلَيْكُمْ (الأنعام 151 - 165)",
+                    "الربع 5: المص ۝ كِتَابٌ أُنْزِلَ إِلَيْكَ (الأعراف 1 - 30)",
+                    "الربع 6: يَا بَنِي آدَمَ خُذُوا زِينَتَكُمْ عِنْدَ كُلِّ مَسْجِدٍ (الأعراف 31 - 46)",
+                    "الربع 7: وَنَادَىٰ أَصْحَابُ الْجَنَّةِ أَصْحَابَ النَّارِ (الأعراف 47 - 64)",
+                    "الربع 8: وَإِلَىٰ عَادٍ أَخَاهُمْ هُودًا (الأعراف 65 - 87)"
+                ]
+            },
+            {
+                id: 9, name: "الجزء التاسع (قال الملأ)", surahs: "الأعراف (88) — الأنفال (40)",
+                quarters: [
+                    "الربع 1: قَالَ الْمَلَأُ الَّذِينَ اسْتَكْبَرُوا مِنْ قَوْمِهِ (الأعراف 88 - 116)",
+                    "الربع 2: وَأَوْحَيْنَا إِلَىٰ مُوسَىٰ أَنْ أَلْقِ عَصَاكَ (الأعراف 117 - 141)",
+                    "الربع 3: وَوَاعَدْنَا مُوسَىٰ ثَلَاثِينَ لَيْلَةً (الأعراف 142 - 155)",
+                    "الربع 4: وَاكْتُبْ لَنَا فِي هَٰذِهِ الدُّنْيَا حَسَنَةً (الأعراف 156 - 170)",
+                    "الربع 5: وَإِذْ نَتَقْنَا الْجَبَلَ فَوْقَهُمْ (الأعراف 171 - 188)",
+                    "الربع 6: هُوَ الَّذِي خَلَقَكُمْ مِنْ نَفْسٍ وَاحِدَةٍ (الأعراف 189 - 206)",
+                    "الربع 7: يَسْأَلُونَكَ عَنِ الْأَنْفَالِ (الأنفال 1 - 21)",
+                    "الربع 8: إِنَّ شَرَّ الدَّوَابِّ عِنْدَ اللَّهِ الصُّمُّ الْبُكْمُ (الأنفال 22 - 40)"
+                ]
+            },
+            {
+                id: 10, name: "الجزء العاشر (واعلموا)", surahs: "الأنفال (41) — التوبة (92)",
+                quarters: [
+                    "الربع 1: وَاعْلَمُوا أَنَّمَا غَنِمْتُمْ مِنْ شَيْءٍ (الأنفال 41 - 60)",
+                    "الربع 2: وَإِنْ جَنَحُوا لِلسَّلْمِ فَاجْنَحْ لَهَا (الأنفال 61 - 75)",
+                    "الربع 3: بَرَاءَةٌ مِنَ اللَّهِ وَرَسُولِهِ (التوبة 1 - 18)",
+                    "الربع 4: أَجَعَلْتُمْ سِقَايَةَ الْحَاجِّ وَعِمَارَةَ الْمَسْجِدِ الْحَرَامِ (التوبة 19 - 33)",
+                    "الربع 5: يَا أَيُّهَا الَّذِينَ آمَنُوا إِنَّ كَثِيرًا مِنَ الْأَحْبَارِ (التوبة 34 - 45)",
+                    "الربع 6: وَلَوْ أَرَادُوا الْخُرُوجَ لَأَعَدُّوا لَهُ عُدَّةً (التوبة 46 - 59)",
+                    "الربع 7: إِنَّمَا الصَّدَقَاتُ لِلْفُقَرَاءِ وَالْمَسَاكِينِ (التوبة 60 - 74)",
+                    "الربع 8: وَمِنْهُمْ مَنْ عَاهَدَ اللَّهَ (التوبة 75 - 92)"
+                ]
+            },
+            {
+                id: 11, name: "الجزء الحادي عشر (يعتذرون)", surahs: "التوبة (93) — هود (5)",
+                quarters: [
+                    "الربع 1: إِنَّمَا السَّبِيلُ عَلَى الَّذِينَ يَسْتَأْذِنُونَكَ (التوبة 93 - 110)",
+                    "الربع 2: إِنَّ اللَّهَ اشْتَرَىٰ مِنَ الْمُؤْمِنِينَ أَنْفُسَهُمْ (التوبة 111 - 121)",
+                    "الربع 3: وَمَا كَانَ الْمُؤْمِنُونَ لِيَنْفِرُوا كَافَّةً (التوبة 122 - يونس 10)",
+                    "الربع 4: وَلَوْ يُعَجِّلُ اللَّهُ لِلنَّاسِ الشَّرَّ (يونس 11 - 25)",
+                    "الربع 5: لِلَّذِينَ أَحْسَنُوا الْحُسْنَىٰ وَزِيَادَةٌ (يونس 26 - 52)",
+                    "الربع 6: أَلَا إِنَّ لِلَّهِ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ (يونس 53 - 70)",
+                    "الربع 7: وَاتْلُ عَلَيْهِمْ نَبَأَ نُوحٍ (يونس 71 - 89)",
+                    "الربع 8: وَجَاوَزْنَا بِبَنِي إِسْرَائِيلَ الْبَحْرَ (يونس 90 - هود 5)"
+                ]
+            },
+            {
+                id: 12, name: "الجزء الثاني عشر (وما من دابة)", surahs: "هود (6) — يوسف (52)",
+                quarters: [
+                    "الربع 1: وَمَا مِنْ دَابَّةٍ فِي الْأَرْضِ إِلَّا عَلَى اللَّهِ رِزْقُهَا (هود 6 - 23)",
+                    "الربع 2: مَثَلُ الْفَرِيقَيْنِ كَالْأَعْمَىٰ وَالْأَصَمِّ (هود 24 - 40)",
+                    "الربع 3: وَقَالَ ارْكَبُوا فِيهَا بِسْمِ اللَّهِ مَجْرَاهَا (هود 41 - 60)",
+                    "الربع 4: وَإِلَىٰ ثَمُودَ أَخَاهُمْ صَالِحًا (هود 61 - 83)",
+                    "الربع 5: وَإِلَىٰ مَدْيَنَ أَخَاهُمْ شُعَيْبًا (هود 84 - 107)",
+                    "الربع 6: وَأَمَّا الَّذِينَ سُعِدُوا فَفِي الْجَنَّةِ (هود 108 - يوسف 6)",
+                    "الربع 7: لَقَدْ كَانَ فِي يُوسُفَ وَإِخْوَتِهِ آيَاتٌ (يوسف 7 - 29)",
+                    "الربع 8: وَقَالَ نِسْوَةٌ فِي الْمَدِينَةِ (يوسف 30 - 52)"
+                ]
+            },
+            {
+                id: 13, name: "الجزء الثالث عشر (وما أبرئ نفسي)", surahs: "يوسف (53) — إبراهيم (52)",
+                quarters: [
+                    "الربع 1: وَمَا أُبَرِّئُ نَفْسِي (يوسف 53 - 76)",
+                    "الربع 2: قَالُوا إِنْ يَسْرِقْ فَقَدْ سَرَقَ أَخٌ لَهُ مِنْ قَبْلُ (يوسف 77 - 100)",
+                    "الربع 3: رَبِّ قَدْ آتَيْتَنِي مِنَ الْمُلْكِ (يوسف 101 - الرعد 4)",
+                    "الربع 4: وَإِنْ تَعْجَبْ فَعَجَبٌ قَوْلُهُمْ (الرعد 5 - 18)",
+                    "الربع 5: أَفَمَنْ يَعْلَمُ أَنَّمَا أُنْزِلَ إِلَيْكَ مِنْ رَبِّكَ الْحَقُّ (الرعد 19 - 34)",
+                    "الربع 6: مَثَلُ الْجَنَّةِ الَّتِي وُعِدَ الْمُتَّقُونَ (الرعد 35 - إبراهيم 9)",
+                    "الربع 7: قَالَتْ رُسُلُهُمْ أَفِي اللَّهِ شَكٌّ (إبراهيم 10 - 27)",
+                    "الربع 8: أَلَمْ تَرَ إِلَى الَّذِينَ بَدَّلُوا نِعْمَتَ اللَّهِ كُفْرًا (إبراهيم 28 - 52)"
+                ]
+            },
+            {
+                id: 14, name: "الجزء الرابع عشر (ربما)", surahs: "الحجر (1) — النحل (128)",
+                quarters: [
+                    "الربع 1: الر ۚ تِلْكَ آيَاتُ الْكِتَابِ وَقُرْآنٍ مُبِينٍ (الحجر 1 - 49)",
+                    "الربع 2: نَبِّئْ عِبَادِي أَنِّي أَنَا الْغَفُورُ الرَّحِيمُ (الحجر 50 - 99)",
+                    "الربع 3: أَتَىٰ أَمْرُ اللَّهِ فَلَا تَسْتَعْجِلُوهُ (النحل 1 - 29)",
+                    "الربع 4: وَقِيلَ لِلَّذِينَ اتَّقَوْا مَاذَا أَنْزَلَ رَبُّكُمْ (النحل 30 - 50)",
+                    "الربع 5: وَقَالَ اللَّهُ لَا تَتَّخِذُوا إِلَٰهَيْنِ اثْنَيْنِ (النحل 51 - 74)",
+                    "الربع 6: ضَرَبَ اللَّهُ مَثَلًا عَبْدًا مَمْلُوكًا (النحل 75 - 89)",
+                    "الربع 7: إِنَّ اللَّهَ يَأْمُرُ بِالْعَدْلِ وَالْإِحْسَانِ (النحل 90 - 110)",
+                    "الربع 8: يَوْمَ تَأْتِي كُلُّ نَفْسٍ تُجَادِلُ عَنْ نَفْسِهَا (النحل 111 - 128)"
+                ]
+            },
+            {
+                id: 15, name: "الجزء الخامس عشر (سبحان الذي)", surahs: "الإسراء (1) — الكهف (74)",
+                quarters: [
+                    "الربع 1: سُبْحَانَ الَّذِي أَسْرَىٰ بِعَبْدِهِ لَيْلًا (الإسراء 1 - 22)",
+                    "الربع 2: وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوا إِلَّا إِيَّاهُ (الإسراء 23 - 49)",
+                    "الربع 3: قُلْ كُونُوا حِجَارَةً أَوْ حَدِيدًا (الإسراء 50 - 69)",
+                    "الربع 4: وَلَقَدْ كَرَّمْنَا بَنِي آدَمَ (الإسراء 70 - 98)",
+                    "الربع 5: أَوَلَمْ يَرَوْا أَنَّ اللَّهَ الَّذِي خَلَقَ السَّمَاوَاتِ (الإسراء 99 - الكهف 16)",
+                    "الربع 6: وَتَرَى الشَّمْسَ إِذَا طَلَعَتْ تَزَاوَرُ (الكهف 17 - 31)",
+                    "الربع 7: وَاضْرِبْ لَهُمْ مَثَلًا رَجُلَيْنِ (الكهف 32 - 50)",
+                    "الربع 8: مَا أَشْهَدْتُهُمْ خَلْقَ السَّمَاوَاتِ وَالْأَرْضِ (الكهف 51 - 74)"
+                ]
+            },
+            {
+                id: 16, name: "الجزء السادس عشر (قال ألم)", surahs: "الكهف (75) — طه (135)",
+                quarters: [
+                    "الربع 1: قَالَ أَلَمْ أَقُلْ لَكَ إِنَّكَ لَنْ تَسْتَطِيعَ مَعِيَ صَبْرًا (الكهف 75 - 98)",
+                    "الربع 2: وَتَرَكْنَا بَعْضَهُمْ يَوْمَئِذٍ يَمُوجُ فِي بَعْضٍ (الكهف 99 - مريم 21)",
+                    "الربع 3: فَحَمَلَتْهُ فَانْتَبَذَتْ بِهِ مَكَانًا قَصِيًّا (مريم 22 - 58)",
+                    "الربع 4: فَخَلَفَ مِنْ بَعْدِهِمْ خَلْفٌ أَضَاعُوا الصَّلَاةَ (مريم 59 - 98)",
+                    "الربع 5: طه ۝ مَا أَنْزَلْنَا عَلَيْكَ الْقُرْآنَ لِتَشْقَىٰ (طه 1 - 54)",
+                    "الربع 6: مِنْهَا خَلَقْنَاكُمْ وَفِيهَا نُعِيدُكُمْ (طه 55 - 82)",
+                    "الربع 7: وَمَا أَعْجَلَكَ عَنْ قَوْمِكَ يَا مُوسَىٰ (طه 83 - 110)",
+                    "الربع 8: يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ (طه 111 - 135)"
+                ]
+            },
+            {
+                id: 17, name: "الجزء السابع عشر (اقترب للناس)", surahs: "الأنبياء (1) — الحج (78)",
+                quarters: [
+                    "الربع 1: اقْتَرَبَ لِلنَّاسِ حِسَابُهُمْ (الأنبياء 1 - 28)",
+                    "الربع 2: يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ (الأنبياء 29 - 50)",
+                    "الربع 3: وَلَقَدْ آتَيْنَا إِبْرَاهِيمَ رُشْدَهُ مِنْ قَبْلُ (الأنبياء 51 - 82)",
+                    "الربع 4: وَأَيُّوبَ إِذْ نَادَىٰ رَبَّهُ أَنِّي مَسَّنِيَ الضُّرُّ (الأنبياء 83 - 112)",
+                    "الربع 5: يَا أَيُّهَا النَّاسُ اتَّقُوا رَبَّكُمْ إِنَّ زَلْزَلَةَ السَّاعَةِ (الحج 1 - 18)",
+                    "الربع 6: هَٰذَانِ خَصْمَانِ اخْتَصَمُوا فِي رَبِّهِمْ (الحج 19 - 37)",
+                    "الربع 7: إِنَّ اللَّهَ يُدَافِعُ عَنِ الَّذِينَ آمَنُوا (الحج 38 - 59)",
+                    "الربع 8: ذَٰلِكَ وَمَنْ عَاقَبَ بِمِثْلِ مَا عُوقِبَ بِهِ (الحج 60 - 78)"
+                ]
+            },
+            {
+                id: 18, name: "الجزء الثامن عشر (قد أفلح)", surahs: "المؤمنون (1) — الفرقان (20)",
+                quarters: [
+                    "الربع 1: قَدْ أَفْلَحَ الْمُؤْمِنُونَ (المؤمنون 1 - 35)",
+                    "الربع 2: هَيْهَاتَ هَيْهَاتَ لِمَا تُوعَدُونَ (المؤمنون 36 - 74)",
+                    "الربع 3: وَلَوْ رَحِمْنَاهُمْ وَكَشَفْنَا مَا بِهِمْ مِنْ ضُرٍّ (المؤمنون 75 - 118)",
+                    "الربع 4: سُورَةٌ أَنْزَلْنَاهَا وَفَرَضْنَاهَا (النور 1 - 20)",
+                    "الربع 5: يَا أَيُّهَا الَّذِينَ آمَنُوا لَا تَدْخُلُوا بُيُوتًا (النور 21 - 34)",
+                    "الربع 6: اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ (النور 35 - 52)",
+                    "الربع 7: وَأَقْسَمُوا بِاللَّهِ جَهْدَ أَيْمَانِهِمْ (النور 53 - 64)",
+                    "الربع 8: تَبَارَكَ الَّذِي نَزَّلَ الْفُرْقَانَ عَلَىٰ عَبْدِهِ (الفرقان 1 - 20)"
+                ]
+            },
+            {
+                id: 19, name: "الجزء التاسع عشر (وقال الذين)", surahs: "الفرقان (21) — النمل (55)",
+                quarters: [
+                    "الربع 1: وَقَالَ الَّذِينَ لَا يَرْجُونَ لِقَاءَنَا (الفرقان 21 - 52)",
+                    "الربع 2: وَهُوَ الَّذِي مَرَجَ الْبَحْرَيْنِ (الفرقان 53 - 77)",
+                    "الربع 3: طسم ۝ تِلْكَ آيَاتُ الْكِتَابِ الْمُبِينِ (الشعراء 1 - 51)",
+                    "الربع 4: فَأَوْحَيْنَا إِلَىٰ مُوسَىٰ أَنِ اضْرِبْ بِعَصَاكَ الْبَحْرَ (الشعراء 52 - 110)",
+                    "الربع 5: قَالُوا أَنُؤْمِنُ لَكَ وَاتَّبَعَكَ الْأَرْذَلُونَ (الشعراء 111 - 180)",
+                    "الربع 6: فَكَذَّبُوهُ فَأَخَذَهُمْ عَذَابُ يَوْمِ الظُّلَّةِ (الشعراء 181 - 227)",
+                    "الربع 7: طس ۚ تِلْكَ آيَاتُ الْقُرْآنِ وَكِتَابٍ مُبِينٍ (النمل 1 - 26)",
+                    "الربع 8: اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ رَبُّ الْعَرْشِ الْعَظِيمِ (النمل 27 - 55)"
+                ]
+            },
+            {
+                id: 20, name: "الجزء العشرون (أمن خلق)", surahs: "النمل (56) — العنكبوت (45)",
+                quarters: [
+                    "الربع 1: فَمَا كَانَ جَوَابَ قَوْمِهِ إِلَّا أَنْ قَالُوا أَخْرِجُوا آلَ لُوطٍ (النمل 56 - 81)",
+                    "الربع 2: وَإِذَا وَقَعَ الْقَوْلُ عَلَيْهِمْ (النمل 82 - القصص 11)",
+                    "الربع 3: وَحَرَّمْنَا عَلَيْهِ الْمَرَاضِعَ مِنْ قَبْلُ (القصص 12 - 28)",
+                    "الربع 4: فَلَمَّا قَضَىٰ مُوسَى الْأَجَلَ وَسَارَ بِأَهْلِهِ (القصص 29 - 50)",
+                    "الربع 5: وَلَقَدْ وَصَّلْنَا لَهُمُ الْقَوْلَ لَعَلَّهُمْ يَتَذَكَّرُونَ (القصص 51 - 75)",
+                    "الربع 6: إِنَّ قَارُونَ كَانَ مِنْ قَوْمِ مُوسَىٰ (القصص 76 - 88)",
+                    "الربع 7: الم ۝ أَحَسِبَ النَّاسُ أَنْ يُتْرَكُوا (العنكبوت 1 - 25)",
+                    "الربع 8: وَقَالَ إِنَّمَا اتَّخَذْتُمْ مِنْ دُونِ اللَّهِ أَوْثَانًا (العنكبوت 26 - 45)"
+                ]
+            },
+            {
+                id: 21, name: "الجزء الحادي والعشرون (اتل ما أوحي)", surahs: "العنكبوت (46) — الأحزاب (30)",
+                quarters: [
+                    "الربع 1: وَلَا تُجَادِلُوا أَهْلَ الْكِتَابِ إِلَّا بِالَّتِي هِيَ أَحْسَنُ (العنكبوت 46 - 69)",
+                    "الربع 2: الم ۝ غُلِبَتِ الرُّومُ (الروم 1 - 30)",
+                    "الربع 3: مُنِيبِينَ إِلَيْهِ وَاتَّقُوهُ وَأَقِيمُوا الصَّلَاةَ (الروم 31 - 53)",
+                    "الربع 4: اللَّهُ الَّذِي خَلَقَكُمْ مِنْ ضَعْفٍ (الروم 54 - لقمان 21)",
+                    "الربع 5: وَمَنْ يُسْلِمْ وَجْهَهُ إِلَى اللَّهِ وَهُوَ مُحْسِنٌ (لقمان 22 - السجدة 10)",
+                    "الربع 6: قُلْ يَتَوَفَّاكُمْ مَلَكُ الْمَوْتِ الَّذِي وُكِّلَ بِكُمْ (السجدة 11 - 30)",
+                    "الربع 7: يَا أَيُّهَا النَّبِيُّ اتَّقِ اللَّهَ وَلَا تُطِعِ الْكَافِرِينَ (الأحزاب 1 - 17)",
+                    "الربع 8: قَدْ يَعْلَمُ اللَّهُ الْمُعَوِّقِينَ مِنْكُمْ (الأحزاب 18 - 30)"
+                ]
+            },
+            {
+                id: 22, name: "الجزء الثاني والعشرون (ومن يقنت)", surahs: "الأحزاب (31) — يس (27)",
+                quarters: [
+                    "الربع 1: وَمَنْ يَقْنُتْ مِنْكُنَّ لِلَّهِ وَرَسُولِهِ (الأحزاب 31 - 50)",
+                    "الربع 2: تُرْجِي مَنْ تَشَاءُ مِنْهُنَّ (الأحزاب 51 - 59)",
+                    "الربع 3: لَئِنْ لَمْ يَنْتَهِ الْمُنَافِقُونَ (الأحزاب 60 - سبأ 9)",
+                    "الربع 4: وَلَقَدْ آتَيْنَا دَاوُودَ مِنَّا فَضْلًا (سبأ 10 - 23)",
+                    "الربع 5: قُلْ مَنْ يَرْزُقُكُمْ مِنَ السَّمَاوَاتِ وَالْأَرْضِ (سبأ 24 - 45)",
+                    "الربع 6: قُلْ إِنَّمَا أَعِظُكُمْ بِوَاحِدَةٍ (سبأ 46 - فاطر 14)",
+                    "الربع 7: يَا أَيُّهَا النَّاسُ أَنْتُمُ الْفُقَرَاءُ إِلَى اللَّهِ (فاطر 15 - 40)",
+                    "الربع 8: إِنَّ اللَّهَ يُمْسِكُ السَّمَاوَاتِ وَالْأَرْضَ أَنْ تَزُولَا (فاطر 41 - يس 27)"
+                ]
+            },
+            {
+                id: 23, name: "الجزء الثالث والعشرون (وما لي)", surahs: "يس (28) — الزمر (31)",
+                quarters: [
+                    "الربع 1: وَمَا أَنْزَلْنَا عَلَىٰ قَوْمِهِ مِنْ بَعْدِهِ مِنْ جُنْدٍ (يس 28 - 59)",
+                    "الربع 2: أَلَمْ أَعْهَدْ إِلَيْكُمْ يَا بَنِي آدَمَ (يس 60 - الصافات 21)",
+                    "الربع 3: قَالُوا يَا وَيْلَنَا هَٰذَا يَوْمُ الدِّينِ (الصافات 22 - 82)",
+                    "الربع 4: وَإِنَّ مِنْ شِيعَتِهِ لَإِبْرَاهِيمَ (الصافات 83 - 144)",
+                    "الربع 5: فَنَبَذْنَاهُ بِالْعَرَاءِ وَهُوَ سَقِيمٌ (الصافات 145 - ص 20)",
+                    "الربع 6: وَهَلْ أَتَاكَ نَبَأُ الْخَصْمِ إِذْ تَسَوَّرُوا الْمِحْرَابَ (ص 21 - 51)",
+                    "الربع 7: عِنْدَهُمْ قَاصِرَاتُ الطَّرْفِ أَتْرَابٌ (ص 52 - الزمر 7)",
+                    "الربع 8: وَإِذَا مَسَّ الْإِنْسَانَ ضُرٌّ دَعَا رَبَّهُ مُنِيبًا إِلَيْهِ (الزمر 8 - 31)"
+                ]
+            },
+            {
+                id: 24, name: "الجزء الرابع والعشرون (فمن أظلم)", surahs: "الزمر (32) — فصلت (46)",
+                quarters: [
+                    "الربع 1: فَمَنْ أَظْلَمُ مِمَّنْ كَذَبَ عَلَى اللَّهِ (الزمر 32 - 52)",
+                    "الربع 2: قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنْفُسِهِمْ (الزمر 53 - 75)",
+                    "الربع 3: حم ۝ تَنْزِيلُ الْكِتَابِ مِنَ اللَّهِ الْعَزِيزِ الْعَلِيمِ (غافر 1 - 20)",
+                    "الربع 4: أَوَلَمْ يَسِيرُوا فِي الْأَرْضِ فَيَنْظُرُوا (غافر 21 - 40)",
+                    "الربع 5: وَيَا قَوْمِ مَا لِي أَدْعُوكُمْ إِلَى النَّجَاةِ (غافر 41 - 65)",
+                    "الربع 6: هُوَ الَّذِي يُحْيِي وَيُمِيتُ (غافر 66 - فصلت 8)",
+                    "الربع 7: قُلْ أَئِنَّكُمْ لَتَكْفُرُونَ بِالَّذِي خَلَقَ الْأَرْضَ (فصلت 9 - 24)",
+                    "الربع 8: وَقَيَّضْنَا لَهُمْ قُرَنَاءَ فَزَيَّنُوا لَهُمْ (فصلت 25 - 46)"
+                ]
+            },
+            {
+                id: 25, name: "الجزء الخامس والعشرون (إليه يرد)", surahs: "فصلت (47) — الجاثية (37)",
+                quarters: [
+                    "الربع 1: إِلَيْهِ يُرَدُّ عِلْمُ السَّاعَةِ (فصلت 47 - الشورى 12)",
+                    "الربع 2: شَرَعَ لَكُمْ مِنَ الدِّينِ مَا وَصَّىٰ بِهِ نُوحًا (الشورى 13 - 26)",
+                    "الربع 3: وَلَوْ بَسَطَ اللَّهُ الرِّزْقَ لِعِبَادِهِ لَبَغَوْا فِي الْأَرْضِ (الشورى 27 - 50)",
+                    "الربع 4: أَوْ يُزَوِّجُهُمْ ذُكْرَانًا وَإِنَاثًا (الشورى 51 - الزخرف 23)",
+                    "الربع 5: قَالَ أَوَلَوْ جِئْتُكُمْ بِأَهْدَىٰ مِمَّا وَجَدْتُمْ عَلَيْهِ آبَاءَكُمْ (الزخرف 24 - 56)",
+                    "الربع 6: وَلَمَّا ضُرِبَ ابْنُ مَرْيَمَ مَثَلًا (الزخرف 57 - الدخان 16)",
+                    "الربع 7: وَلَقَدْ فَتَنَّا قَبْلَهُمْ قَوْمَ فِرْعَوْنَ (الدخان 17 - 59)",
+                    "الربع 8: حم ۝ تَنْزِيلُ الْكِتَابِ مِنَ اللَّهِ الْعَزِيزِ الْحَكِيمِ (الجاثية 1 - 37)"
+                ]
+            },
+            {
+                id: 26, name: "الجزء السادس والعشرون (حـم)", surahs: "الأحقاف (1) — الذاريات (30)",
+                quarters: [
+                    "الربع 1: حم ۝ تَنْزِيلُ الْكِتَابِ مِنَ اللَّهِ الْعَزِيزِ الْحَكِيمِ (الأحقاف 1 - 20)",
+                    "الربع 2: وَاذْكُرْ أَخَا عَادٍ إِذْ أَنْذَرَ قَوْمَهُ بِالْأَحْقَافِ (الأحقاف 21 - محمد 9)",
+                    "الربع 3: ذَٰلِكَ بِأَنَّ اللَّهَ مَوْلَى الَّذِينَ آمَنُوا (محمد 10 - 32)",
+                    "الربع 4: إِنَّ الَّذِينَ كَفَرُوا وَصَدُّوا عَنْ سَبِيلِ اللَّهِ (محمد 33 - الفتح 17)",
+                    "الربع 5: لَقَدْ رَضِيَ اللَّهُ عَنِ الْمُؤْمِنِينَ (الفتح 18 - 29)",
+                    "الربع 6: يَا أَيُّهَا الَّذِينَ آمَنُوا لَا تُقَدِّمُوا بَيْنَ يَدَيِ اللَّهِ (الحجرات 1 - 13)",
+                    "الربع 7: قَالَتِ الْأَعْرَابُ آمَنَّا (الحجرات 14 - ق 26)",
+                    "الربع 8: قَالَ قَرِينُهُ رَبَّنَا مَا أَطْغَيْتُهُ (ق 27 - الذاريات 30)"
+                ]
+            },
+            {
+                id: 27, name: "الجزء السابع والعشرون (قال فما خطبكم)", surahs: "الذاريات (31) — الحديد (29)",
+                quarters: [
+                    "الربع 1: قَالَ فَمَا خَطْبُكُمْ أَيُّهَا الْمُرْسَلُونَ (الذاريات 31 - الطور 23)",
+                    "الربع 2: يَتَنَازَعُونَ فِيهَا كَأْسًا لَا لَغْوٌ فِيهَا (الطور 24 - النجم 25)",
+                    "الربع 3: وَكَمْ مِنْ مَلَكٍ فِي السَّمَاوَاتِ (النجم 26 - القمر 8)",
+                    "الربع 4: كَذَّبَتْ قَبْلَهُمْ قَوْمُ نُوحٍ (القمر 9 - 55)",
+                    "الربع 5: الرَّحْمَٰنُ ۝ عَلَّمَ الْقُرْآنَ (الرحمن 1 - 78)",
+                    "الربع 6: إِذَا وَقَعَتِ الْوَاقِعَةُ (الواقعة 1 - 74)",
+                    "الربع 7: فَلَا أُقْسِمُ بِمَوَاقِعِ النُّجُومِ (الواقعة 75 - الحديد 15)",
+                    "الربع 8: أَلَمْ يَأْنِ لِلَّذِينَ آمَنُوا أَنْ تَخْشَعَ قُلُوبُهُمْ (الحديد 16 - 29)"
+                ]
+            },
+            {
+                id: 28, name: "الجزء الثامن والعشرون (قد سمع الله)", surahs: "المجادلة (1) — التحريم (12)",
+                quarters: [
+                    "الربع 1: قَدْ سَمِعَ اللَّهُ قَوْلَ الَّتِي تُجَادِلُكَ فِي زَوْجِهَا (المجادلة 1 - 13)",
+                    "الربع 2: أَلَمْ تَرَ إِلَى الَّذِينَ تَوَلَّوْا قَوْمًا غَضِبَ اللَّهُ عَلَيْهِمْ (المجادلة 14 - الحشر 10)",
+                    "الربع 3: أَلَمْ تَرَ إِلَى الَّذِينَ نَافَقُوا (الحشر 11 - الممتحنة 6)",
+                    "الربع 4: عَسَى اللَّهُ أَنْ يَجْعَلَ بَيْنَكُمْ وَبَيْنَ الَّذِينَ عَادَيْتُمْ (الممتحنة 7 - الصف 14)",
+                    "الربع 5: يُسَبِّحُ لِلَّهِ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ (الجمعة 1 - المنافقون 3)",
+                    "الربع 6: وَإِذَا رَأَيْتَهُمْ تُعْجِبُكَ أَجْسَامُهُمْ (المنافقون 4 - التغابن 18)",
+                    "الربع 7: يَا أَيُّهَا النَّبِيُّ إِذَا طَلَّقْتُمُ النِّسَاءَ (الطلاق 1 - 12)",
+                    "الربع 8: يَا أَيُّهَا النَّبِيُّ لِمَ تُحَرِّمُ مَا أَحَلَّ اللَّهُ لَكَ (التحريم 1 - 12)"
+                ]
+            },
+            {
+                id: 29, name: "الجزء التاسع والعشرون (تبارك الذي)", surahs: "الملك (1) — المرسلات (50)",
+                quarters: [
+                    "الربع 1: تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ (الملك 1 - 30)",
+                    "الربع 2: ن ۚ وَالْقَلَمِ وَمَا يَسْطُرُونَ (القلم 1 - 52)",
+                    "الربع 3: الْحَاقَّةُ ۝ مَا الْحَاقَّةُ (الحاقة 1 - 52)",
+                    "الربع 4: سَأَلَ سَائِلٌ بِعَذَابٍ وَاقِعٍ (المعارج 1 - 18)",
+                    "الربع 5: إِنَّ الْإِنْسَانَ خُلِقَ هَلُوعًا (المعارج 19 - نوح 28)",
+                    "الربع 6: قُلْ أُوحِيَ إِلَيَّ أَنَّهُ اسْتَمَعَ نَفَرٌ مِنَ الْجِنِّ (الجن 1 - المزمل 19)",
+                    "الربع 7: إِنَّ رَبَّكَ يَعْلَمُ أَنَّكَ تَقُومُ أَدْنَىٰ مِنْ ثُلُثَيِ اللَّيْلِ (المزمل 20 - المدثر 56)",
+                    "الربع 8: لَا أُقْسِمُ بِيَوْمِ الْقِيَامَةِ (القيامة 1 - المرسلات 50)"
+                ]
+            },
+            {
+                id: 30, name: "الجزء الثلاثون (عـمّ)", surahs: "النبأ (1) — الناس (6)",
+                quarters: [
+                    "الربع 1: عَمَّ يَتَسَاءَلُونَ (النبأ 1 - النازعات 46)",
+                    "الربع 2: عَبَسَ وَتَوَلَّىٰ (عبس 1 - التكوير 29)",
+                    "الربع 3: إِذَا السَّمَاءُ انْفَطَرَتْ (الانفطار 1 - المطففين 36)",
+                    "الربع 4: إِذَا السَّمَاءُ انْشَقَّتْ (الانشقاق 1 - الطارق 17)",
+                    "الربع 5: سَبِّحِ اسْمَ رَبِّكَ الْأَعْلَى (الأعلى 1 - البلد 20)",
+                    "الربع 6: وَالشَّمْسِ وَضُحَاهَا (الشمس 1 - التين 8)",
+                    "الربع 7: اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ (العلق 1 - الزلزلة 8)",
+                    "الربع 8: وَالْعَادِيَاتِ ضَبْحًا (العاديات 1 - الناس 6)"
+                ]
+            }
+        ];
+
+        const DAYS_OF_WEEK = ["", "السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+        const WEEK_LABELS = [
+            { title: "الأسبوع الأول", sub: "ربع الحزب 1" },
+            { title: "الأسبوع الثاني", sub: "نصف الحزب 1" },
+            { title: "الأسبوع الثالث", sub: "ربع الحزب 2" },
+            { title: "الأسبوع الرابع", sub: "إتمام الجزء" }
+        ];
+
+        const STORAGE_KEY = "quran_monthly_hifz_tracker_v1";
+        let appState = {
+            currentJuz: 1,
+            juzRecords: {}
+        };
+
+        // تهيئة هيكل بيانات فارغ لجزء معين
+        function createEmptyJuzRecord() {
+            return {
+                month: "",
+                rating: "",
+                notes: "",
+                quarters: Array.from({ length: 8 }, () => ({
+                    day: "",
+                    memorized: false,
+                    anchored: false,
+                    reviewed: false
+                })),
+                routine: Array.from({ length: 4 }, () => Array(7).fill(false))
+            };
+        }
+
+        // تحميل البيانات من localStorage
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && typeof parsed === "object") {
+                        appState = parsed;
+                    }
+                }
+            } catch (e) {
+                console.error("خطأ في قراءة البيانات المحفوظة:", e);
+            }
+            if (!appState.currentJuz || appState.currentJuz < 1 || appState.currentJuz > 30) {
+                appState.currentJuz = 1;
+            }
+            if (!appState.juzRecords) {
+                appState.juzRecords = {};
+            }
+        }
+
+        // حفظ البيانات في localStorage مع مؤشر بصري
+        function persistState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                const indicator = document.getElementById("saveIndicator");
+                if (indicator) {
+                    indicator.classList.remove("opacity-50");
+                    indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span><span>جاري الحفظ...</span>`;
+                    clearTimeout(window.saveTimeout);
+                    window.saveTimeout = setTimeout(() => {
+                        indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>محفوظ تلقائيًا</span>`;
+                    }, 600);
+                }
+            } catch (e) {
+                console.error("خطأ في حفظ البيانات:", e);
+            }
+        }
+
+        // الحصول على سجل الجزء الحالي أو إنشاؤه
+        function getCurrentJuzRecord() {
+            const jId = appState.currentJuz;
+            if (!appState.juzRecords[jId]) {
+                appState.juzRecords[jId] = createEmptyJuzRecord();
+            }
+            return appState.juzRecords[jId];
+        }
+
+        // تعبئة قائمة الأجزاء الثلاثين
+        function populateJuzSelector() {
+            const selector = document.getElementById("juzSelector");
+            selector.innerHTML = QURAN_JUZ_DATA.map(j => {
+                const rec = appState.juzRecords[j.id];
+                const isDone = rec && rec.quarters.every(q => q.memorized && q.anchored && q.reviewed);
+                return `<option value="${j.id}">${j.name} ${isDone ? "✓" : ""}</option>`;
+            }).join("");
+            selector.value = appState.currentJuz;
+        }
+
+        // تغيير الجزء
+        function selectJuz(juzId) {
+            appState.currentJuz = parseInt(juzId, 10);
+            persistState();
+            renderCurrentJuz();
+        }
+
+        function changeJuz(delta) {
+            const target = appState.currentJuz + delta;
+            if (target >= 1 && target <= 30) {
+                selectJuz(target);
+            }
+        }
+
+        // حفظ الحقول النصية والتقييم
+        function saveMeta(field, value) {
+            const rec = getCurrentJuzRecord();
+            rec[field] = value;
+            if (field === "month") {
+                document.getElementById("printMonthName").textContent = value || "—";
+            }
+            persistState();
+        }
+
+        // تحديث يوم الحفظ للربع
+        function updateQuarterDay(qIdx, dayValue) {
+            const rec = getCurrentJuzRecord();
+            rec.quarters[qIdx].day = dayValue;
+            persistState();
+        }
+
+        // تبديل حالة مرحلة من مراحل الربع
+        function toggleQuarterStep(qIdx, stepKey, checked) {
+            const rec = getCurrentJuzRecord();
+            rec.quarters[qIdx][stepKey] = checked;
+            persistState();
+            updateProgressUI();
+            populateJuzSelector();
+        }
+
+        // تبديل خانة الانضباط اليومي
+        function toggleRoutineCell(weekIdx, dayIdx, checked) {
+            const rec = getCurrentJuzRecord();
+            rec.routine[weekIdx][dayIdx] = checked;
+            persistState();
+        }
+
+        // تحديث شريط التقدم والإحصائيات
+        function updateProgressUI() {
+            const rec = getCurrentJuzRecord();
+            let totalSteps = 0;
+            let completedQuarters = 0;
+
+            rec.quarters.forEach(q => {
+                if (q.memorized) totalSteps++;
+                if (q.anchored) totalSteps++;
+                if (q.reviewed) totalSteps++;
+                if (q.memorized && q.anchored && q.reviewed) completedQuarters++;
+            });
+
+            const pct = Math.round((totalSteps / 24) * 100);
+            document.getElementById("progressPercentage").textContent = `${pct}%`;
+            document.getElementById("printProgressText").textContent = `${pct}%`;
+            document.getElementById("progressBar").style.width = `${pct}%`;
+            document.getElementById("quartersCompletedText").textContent = `${completedQuarters} من 8 أرباع مكتملة`;
+
+            // حساب إجمالي الأجزاء المنجزة بالكامل
+            let completedJuzCount = 0;
+            for (let i = 1; i <= 30; i++) {
+                const r = appState.juzRecords[i];
+                if (r && r.quarters.every(q => q.memorized && q.anchored && q.reviewed)) {
+                    completedJuzCount++;
+                }
+            }
+            document.getElementById("totalJuzCompletedBadge").textContent = `الأجزاء المنجزة: ${completedJuzCount}/30`;
+        }
+
+        // رسم واجهة الجزء الحالي بالكامل
+        function renderCurrentJuz() {
+            const juzInfo = QURAN_JUZ_DATA.find(j => j.id === appState.currentJuz);
+            const rec = getCurrentJuzRecord();
+
+            // تحديث الترويسة وأزرار التنقل
+            document.getElementById("juzSelector").value = juzInfo.id;
+            document.getElementById("prevJuzBtn").disabled = juzInfo.id === 1;
+            document.getElementById("nextJuzBtn").disabled = juzInfo.id === 30;
+            document.getElementById("juzTitleDisplay").textContent = juzInfo.name;
+            document.getElementById("juzSurahsDisplay").textContent = juzInfo.surahs;
+            document.getElementById("printJuzName").textContent = `${juzInfo.name} (${juzInfo.surahs})`;
+
+            // تحديث الحقول الوصفية
+            document.getElementById("monthInput").value = rec.month || "";
+            document.getElementById("printMonthName").textContent = rec.month || "—";
+            document.getElementById("juzNotes").value = rec.notes || "";
+
+            const radios = document.querySelectorAll('input[name="juzRating"]');
+            radios.forEach(r => { r.checked = (r.value === rec.rating); });
+
+            // بناء جدول الأرباع الثمانية (4 أسابيع × 2)
+            const tbody = document.getElementById("quartersTableBody");
+            let rowsHtml = "";
+
+            for (let w = 0; w < 4; w++) {
+                const q1Idx = w * 2;
+                const q2Idx = w * 2 + 1;
+
+                [q1Idx, q2Idx].forEach((qIdx, subIdx) => {
+                    const qData = rec.quarters[qIdx];
+                    const isFirstInWeek = subIdx === 0;
+                    const borderTopClass = (w > 0 && isFirstInWeek) ? "border-t-2 border-t-emerald-800" : "";
+
+                    const dayOptions = DAYS_OF_WEEK.map(d => 
+                        `<option value="${d}" ${qData.day === d ? "selected" : ""}>${d || "اختر اليوم..."}</option>`
+                    ).join("");
+
+                    rowsHtml += `
+                        <tr class="${borderTopClass} hover:bg-emerald-50/30 transition">
+                            ${isFirstInWeek ? `
+                                <td rowspan="2" class="py-2.5 px-2 border border-slate-200 bg-emerald-50/80 text-center align-middle">
+                                    <div class="font-bold text-emerald-950 text-xs sm:text-sm">${WEEK_LABELS[w].title}</div>
+                                    <div class="text-[11px] text-emerald-700 mt-0.5">(${WEEK_LABELS[w].sub})</div>
+                                </td>
+                            ` : ""}
+                            <td class="py-2.5 px-2 border border-slate-200 text-center font-bold text-slate-800">
+                                الربع ${qIdx + 1}
+                            </td>
+                            <td class="py-2.5 px-3 border border-slate-200 quran-text text-base sm:text-lg text-slate-900 leading-snug">
+                                ${juzInfo.quarters[qIdx]}
+                            </td>
+                            <td class="py-2.5 px-2 border border-slate-200 text-center">
+                                <select onchange="updateQuarterDay(${qIdx}, this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-700 focus:outline-none focus:border-emerald-600">
+                                    ${dayOptions}
+                                </select>
+                            </td>
+                            <td class="py-2.5 px-2 border border-slate-200 text-center">
+                                <input type="checkbox" class="custom-checkbox" ${qData.memorized ? "checked" : ""} onchange="toggleQuarterStep(${qIdx}, 'memorized', this.checked)" aria-label="حفظ جديد الربع ${qIdx + 1}">
+                            </td>
+                            <td class="py-2.5 px-2 border border-slate-200 text-center">
+                                <input type="checkbox" class="custom-checkbox" ${qData.anchored ? "checked" : ""} onchange="toggleQuarterStep(${qIdx}, 'anchored', this.checked)" aria-label="تثبيت وصلاة الربع ${qIdx + 1}">
+                            </td>
+                            <td class="py-2.5 px-2 border border-slate-200 text-center">
+                                <input type="checkbox" class="custom-checkbox" ${qData.reviewed ? "checked" : ""} onchange="toggleQuarterStep(${qIdx}, 'reviewed', this.checked)" aria-label="ربط ومراجعة الربع ${qIdx + 1}">
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            tbody.innerHTML = rowsHtml;
+
+            // بناء جدول الانضباط الأسبوعي (4 أسابيع × 7 أيام)
+            const routineBody = document.getElementById("routineTableBody");
+            let routineHtml = "";
+            for (let w = 0; w < 4; w++) {
+                let cells = "";
+                for (let d = 0; d < 7; d++) {
+                    const isHifzDay = (d === 0 || d === 2);
+                    const checked = rec.routine[w][d];
+                    cells += `
+                        <td class="py-2.5 px-2 border border-slate-200 ${isHifzDay ? "bg-emerald-50/70" : ""}">
+                            <input type="checkbox" class="custom-checkbox" ${checked ? "checked" : ""} onchange="toggleRoutineCell(${w}, ${d}, this.checked)" aria-label="${WEEK_LABELS[w].title} اليوم ${d + 1}">
+                        </td>
+                    `;
+                }
+                routineHtml += `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-2.5 px-3 border border-slate-200 text-right font-bold text-slate-800 bg-slate-50">${WEEK_LABELS[w].title}</td>
+                        ${cells}
+                    </tr>
+                `;
+            }
+            routineBody.innerHTML = routineHtml;
+
+            updateProgressUI();
+        }
+
+        // إدارة نافذة تأكيد المسح
+        function openResetModal() {
+            const juzInfo = QURAN_JUZ_DATA.find(j => j.id === appState.currentJuz);
+            document.getElementById("modalJuzName").textContent = juzInfo.name;
+            const modal = document.getElementById("resetModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById("resetModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function confirmResetCurrentJuz() {
+            appState.juzRecords[appState.currentJuz] = createEmptyJuzRecord();
+            persistState();
+            populateJuzSelector();
+            renderCurrentJuz();
+            closeResetModal();
+        }
+
+        // تشغيل التطبيق عند اكتمال تحميل الصفحة
+        window.addEventListener("DOMContentLoaded", () => {
+            loadState();
+            populateJuzSelector();
+            renderCurrentJuz();
+        });
+    </script>
+</body>
+</html>
