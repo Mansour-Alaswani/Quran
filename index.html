@@ -6,8 +6,9 @@
     <title>متابع حفظ القرآن الكريم الشهري | جزء لكل شهر</title>
     <!-- تحميل مكتبة Tailwind CSS للتصميم المتجاوب -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- تحميل مكتبة html2pdf لتصدير ملف PDF مباشر بجودة عالية -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- تحميل مكتبتي html2canvas و jsPDF لتوليد ملف PDF بصفحة A4 واحدة بدقة عالية على الهواتف -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <!-- تحميل خط Amiri للآيات والعناوين وخط Tajawal لواجهة المستخدم -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,21 +90,12 @@
             margin-bottom: 2px;
         }
 
-        /* قالب تصدير PDF بمقاس A4 بالضبط (210mm × 297mm) صفحة واحدة */
-        #pdf-export-wrapper {
-            position: fixed;
-            left: -9999px;
-            top: 0;
-            width: 794px; /* عرض A4 بدقة 96 DPI */
-            z-index: -10;
-            pointer-events: none;
-        }
-
+        /* تنسيق قالب A4 القياسي (794px × 1123px) للتصدير والمعاينة */
         .a4-sheet {
             width: 794px;
-            height: 1122px; /* ارتفاع A4 الدقيق لتجنب أي انقسام لصفحة ثانية */
+            min-height: 1123px;
             background: #ffffff;
-            padding: 24px 30px;
+            padding: 24px 28px;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
@@ -111,7 +103,7 @@
             color: #1e293b;
             font-family: 'Tajawal', sans-serif;
             direction: rtl;
-            overflow: hidden;
+            position: relative;
         }
 
         .a4-table {
@@ -181,6 +173,15 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
                     <span class="hidden lg:inline">تصفير الجزء</span>
+                </button>
+
+                <!-- زر معاينة ورقة A4 -->
+                <button onclick="openPreviewModal()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 text-xs sm:text-sm font-medium border border-emerald-700/60 transition flex items-center gap-1.5" title="معاينة ورقة A4 قبل الحفظ">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                    <span class="hidden md:inline">معاينة A4</span>
                 </button>
 
                 <!-- زر حفظ ملف PDF -->
@@ -402,8 +403,26 @@
 
     </main>
 
-    <!-- حاوية مخفية لتوليد ملف PDF بمقاس A4 دقيق صفحة واحدة -->
-    <div id="pdf-export-wrapper" aria-hidden="true"></div>
+    <!-- نافذة معاينة ورقة A4 قبل الحفظ -->
+    <div id="previewModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs hidden flex-col z-50">
+        <div class="bg-emerald-950 text-white px-4 py-3 flex items-center justify-between border-b border-amber-500/30 shrink-0">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-sm sm:text-base">معاينة ورقة A4 النهائية</span>
+                <span class="text-xs bg-emerald-800 text-emerald-200 px-2 py-0.5 rounded-md">صفحة واحدة</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="closePreviewModal(); downloadSinglePagePDF();" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-xs sm:text-sm transition">
+                    حفظ PDF الآن
+                </button>
+                <button onclick="closePreviewModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm transition">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+        <div id="previewModalViewport" class="flex-1 overflow-auto p-4 flex justify-center items-start bg-slate-800/90">
+            <div id="previewScaleHolder" class="origin-top shadow-2xl bg-white"></div>
+        </div>
+    </div>
 
     <!-- إشعار منبثق (Toast) للرسائل -->
     <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-emerald-950 text-white px-4 py-2.5 rounded-xl shadow-xl border border-amber-400/40 text-xs sm:text-sm font-medium z-50 transition-all duration-300 opacity-0 pointer-events-none">
@@ -1212,197 +1231,294 @@
             updateProgressUI();
         }
 
-        // توليد وتحميل ملف PDF بمقاس A4 صفحة واحدة بالضبط
+        // توليد HTML النظيف لقالب A4 القياسي (794px × 1123px)
+        function buildA4SheetHTML() {
+            const juzInfo = QURAN_JUZ_DATA.find(j => j.id === appState.currentJuz);
+            const rec = getCurrentJuzRecord();
+            const holderName = (appState.memorizerName || "").trim();
+            const monthName = (rec.month || "").trim();
+
+            let completedSteps = 0;
+            rec.quarters.forEach(q => {
+                if (q.memorized) completedSteps++;
+                if (q.anchored) completedSteps++;
+                if (q.reviewed) completedSteps++;
+            });
+            const pct = Math.round((completedSteps / 24) * 100);
+
+            let a4QuartersRows = "";
+            for (let w = 0; w < 4; w++) {
+                [w * 2, w * 2 + 1].forEach((qIdx, subIdx) => {
+                    const qData = rec.quarters[qIdx];
+                    const isFirst = subIdx === 0;
+                    const topBorder = (w > 0 && isFirst) ? "border-top: 2px solid #0f5132;" : "";
+                    a4QuartersRows += `
+                        <tr>
+                            ${isFirst ? `<td rowspan="2" style="background:#f0fdf4;color:#0f5132;font-weight:700;text-align:center;width:13%;${topBorder}">${WEEK_LABELS[w].title}<br><span style="font-weight:400;font-size:8pt;">(${WEEK_LABELS[w].sub})</span></td>` : ""}
+                            <td style="text-align:center;font-weight:700;width:9%;${topBorder}">الربع ${qIdx + 1}</td>
+                            <td style="font-family:'Amiri',serif;font-size:11pt;color:#0f172a;line-height:1.35;${topBorder}">${juzInfo.quarters[qIdx]}</td>
+                            <td style="text-align:center;width:12%;color:#334155;${topBorder}">${qData.day || "—"}</td>
+                            <td style="text-align:center;width:9%;${topBorder}"><span class="a4-check ${qData.memorized ? "checked" : ""}">${qData.memorized ? "✓" : ""}</span></td>
+                            <td style="text-align:center;width:10%;${topBorder}"><span class="a4-check ${qData.anchored ? "checked" : ""}">${qData.anchored ? "✓" : ""}</span></td>
+                            <td style="text-align:center;width:10%;${topBorder}"><span class="a4-check ${qData.reviewed ? "checked" : ""}">${qData.reviewed ? "✓" : ""}</span></td>
+                        </tr>
+                    `;
+                });
+            }
+
+            let a4RoutineRows = "";
+            for (let w = 0; w < 4; w++) {
+                let cells = "";
+                for (let d = 0; d < 7; d++) {
+                    const isHifz = (d === 0 || d === 2);
+                    const isChecked = rec.routine[w][d];
+                    cells += `<td style="text-align:center;${isHifz ? "background:#ecfdf5;" : ""}"><span class="a4-check ${isChecked ? "checked" : ""}">${isChecked ? "✓" : ""}</span></td>`;
+                }
+                a4RoutineRows += `
+                    <tr>
+                        <td style="font-weight:700;background:#f8fafc;text-align:right;padding-right:8px;">${WEEK_LABELS[w].title}</td>
+                        ${cells}
+                    </tr>
+                `;
+            }
+
+            return `
+                <div class="a4-sheet">
+                    <!-- الترويسة -->
+                    <div style="border-bottom:2.5px solid #0f5132;padding-bottom:8px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;">
+                        <div style="flex:1;">
+                            <div style="font-family:'Amiri',serif;font-size:19.5pt;font-weight:700;color:#0f5132;line-height:1.2;">بطاقة المتابعة الشهرية لحفظ القرآن الكريم</div>
+                            <div style="font-size:9.2pt;color:#475569;margin-top:3px;">الخطة: حفظ جزء كامل (8 أرباع) شهريًا بمعدل ربعين في الأسبوع</div>
+                        </div>
+                        <table style="border-collapse:collapse;font-size:9pt;shrink:0;">
+                            <tr>
+                                <td style="background:#ecfdf5;color:#0f5132;font-weight:700;padding:3px 8px;border:1px solid #cbd5e1;">اسم الحافظ:</td>
+                                <td style="padding:3px 10px;border:1px solid #cbd5e1;font-weight:700;min-width:135px;">${holderName || "........................................"}</td>
+                            </tr>
+                            <tr>
+                                <td style="background:#ecfdf5;color:#0f5132;font-weight:700;padding:3px 8px;border:1px solid #cbd5e1;">الجزء / السور:</td>
+                                <td style="padding:3px 10px;border:1px solid #cbd5e1;font-weight:700;">${juzInfo.name}</td>
+                            </tr>
+                            <tr>
+                                <td style="background:#ecfdf5;color:#0f5132;font-weight:700;padding:3px 8px;border:1px solid #cbd5e1;">الشهر / الإنجاز:</td>
+                                <td style="padding:3px 10px;border:1px solid #cbd5e1;">${monthName || ".................."} &nbsp;|&nbsp; <strong style="color:#0f5132;">${pct}%</strong></td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- القسم الأول: جدول الأرباع الثمانية -->
+                    <div style="margin-top:10px;">
+                        <div style="font-size:10.5pt;font-weight:700;color:#0f5132;margin-bottom:4px;display:flex;justify-content:space-between;">
+                            <span>أولًا: جدول إنجاز أرباع الجزء الثمانية (${juzInfo.surahs})</span>
+                            <span style="font-size:8.5pt;font-weight:400;color:#64748b;">24 مرحلة إتقان</span>
+                        </div>
+                        <table class="a4-table" style="font-size:8.8pt;">
+                            <thead>
+                                <tr style="background:#0f5132;color:#ffffff;">
+                                    <th style="border-color:#0f5132;text-align:center;">الأسبوع</th>
+                                    <th style="border-color:#0f5132;text-align:center;">الربع</th>
+                                    <th style="border-color:#0f5132;text-align:right;">مطلع الربع وموضعه في المصحف</th>
+                                    <th style="border-color:#0f5132;text-align:center;">يوم الحفظ</th>
+                                    <th style="border-color:#0f5132;text-align:center;">حفظ جديد</th>
+                                    <th style="border-color:#0f5132;text-align:center;">تثبيت وصلاة</th>
+                                    <th style="border-color:#0f5132;text-align:center;">ربط ومراجعة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${a4QuartersRows}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- القسم الثاني: بطاقة الانضباط الأسبوعي -->
+                    <div style="margin-top:10px;">
+                        <div style="font-size:10.5pt;font-weight:700;color:#0f5132;margin-bottom:4px;display:flex;justify-content:space-between;">
+                            <span>ثانيًا: بطاقة الانضباط الأسبوعي (المتابعة اليومية لـ 7 أيام)</span>
+                            <span style="font-size:8.5pt;font-weight:400;color:#64748b;">الأيام المظللة للحفظ الجديد</span>
+                        </div>
+                        <table class="a4-table" style="font-size:8.5pt;">
+                            <thead>
+                                <tr style="background:#f1f5f9;color:#0f5132;">
+                                    <th style="text-align:right;width:16%;">الأسبوع</th>
+                                    <th style="background:#dcfce7;text-align:center;">اليوم 1<br><span style="font-weight:400;font-size:7.5pt;">حفظ الربع 1</span></th>
+                                    <th style="text-align:center;">اليوم 2<br><span style="font-weight:400;font-size:7.5pt;">تثبيت + استماع</span></th>
+                                    <th style="background:#dcfce7;text-align:center;">اليوم 3<br><span style="font-weight:400;font-size:7.5pt;">حفظ الربع 2</span></th>
+                                    <th style="text-align:center;">اليوم 4<br><span style="font-weight:400;font-size:7.5pt;">ربط الربعين</span></th>
+                                    <th style="text-align:center;">اليوم 5<br><span style="font-weight:400;font-size:7.5pt;">مراجعة قريبة</span></th>
+                                    <th style="text-align:center;">اليوم 6<br><span style="font-weight:400;font-size:7.5pt;">مراجعة قديمة</span></th>
+                                    <th style="text-align:center;">اليوم 7<br><span style="font-weight:400;font-size:7.5pt;">تفقد وتلاوة</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${a4RoutineRows}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- القسم الثالث: التقييم الختامي -->
+                    <div style="margin-top:10px;">
+                        <div style="font-size:10.5pt;font-weight:700;color:#0f5132;margin-bottom:4px;">ثالثًا: التقييم الختامي وملاحظات التثبيت</div>
+                        <table class="a4-table" style="font-size:8.8pt;">
+                            <tr>
+                                <th style="background:#f8fafc;color:#0f5132;text-align:right;width:25%;">تسميع الجزء كاملًا غيبًا:</th>
+                                <td>
+                                    <span style="margin-left:18px;"><span class="a4-check ${rec.rating === "excellent" ? "checked" : ""}">${rec.rating === "excellent" ? "✓" : ""}</span> متقن تمامًا</span>
+                                    <span style="margin-left:18px;"><span class="a4-check ${rec.rating === "good" ? "checked" : ""}">${rec.rating === "good" ? "✓" : ""}</span> جيد (يحتاج تثبيتًا)</span>
+                                    <span><span class="a4-check ${rec.rating === "repeat" ? "checked" : ""}">${rec.rating === "repeat" ? "✓" : ""}</span> يُعاد تسميعه</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th style="background:#f8fafc;color:#0f5132;text-align:right;height:36px;">مواضع المتشابهات والتردد:</th>
+                                <td style="color:#334155;">${rec.notes ? rec.notes.replace(/\n/g, " — ") : ""}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- التذييل -->
+                    <div style="border-top:1px solid #cbd5e1;padding-top:5px;margin-top:10px;display:flex;justify-content:space-between;font-size:8pt;color:#64748b;">
+                        <span>قاعدة الانتقال: لا تبدأ في جزء الشهر الجديد إلا بعد سرد أرباع هذا الجزء الثمانية متتالية غيبًا.</span>
+                        <span>مصحف المدينة المنورة (صفحة 1 من 1)</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // فتح معاينة ورقة A4 مع تحجيم مناسب لشاشة الهاتف
+        function openPreviewModal() {
+            const modal = document.getElementById("previewModal");
+            const holder = document.getElementById("previewScaleHolder");
+            holder.innerHTML = buildA4SheetHTML();
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+
+            const availableWidth = Math.min(window.innerWidth - 32, 794);
+            const scaleRatio = availableWidth / 794;
+            holder.style.transform = `scale(${scaleRatio})`;
+            holder.style.width = "794px";
+            holder.style.marginBottom = `${(1123 * scaleRatio) - 1123}px`;
+        }
+
+        function closePreviewModal() {
+            const modal = document.getElementById("previewModal");
+            const holder = document.getElementById("previewScaleHolder");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            holder.innerHTML = "";
+        }
+
+        // توليد وتحميل ملف PDF بمقاس A4 صفحة واحدة بالضبط بدون قص على الهواتف
         async function downloadSinglePagePDF() {
             const btn = document.getElementById("downloadPdfBtn");
             const originalHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>جاري التجهيز...</span>`;
+            btn.innerHTML = `<svg class="w-4 h-4 animate-spin shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>جاري تجهيز ملف A4...</span>`;
+
+            let sandboxHost = null;
 
             try {
+                // 1. انتظار اكتمال تحميل الخطوط العربية قبل قياس الأبعاد والرسم
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+
                 const juzInfo = QURAN_JUZ_DATA.find(j => j.id === appState.currentJuz);
-                const rec = getCurrentJuzRecord();
                 const holderName = (appState.memorizerName || "").trim();
-                const monthName = (rec.month || "").trim();
 
-                // حساب الإنجاز
-                let completedSteps = 0;
-                rec.quarters.forEach(q => {
-                    if (q.memorized) completedSteps++;
-                    if (q.anchored) completedSteps++;
-                    if (q.reviewed) completedSteps++;
+                // 2. إنشاء حاوية استنساخ مؤقتة مثبتة أعلى المستند بعرض A4 ثابت (794px) بعيدًا عن قيود شاشة الهاتف
+                sandboxHost = document.createElement("div");
+                sandboxHost.style.cssText = [
+                    "position: fixed",
+                    "top: 0",
+                    "left: 0",
+                    "width: 794px",
+                    "background: #ffffff",
+                    "z-index: -9999",
+                    "pointer-events: none",
+                    "direction: rtl",
+                    "margin: 0",
+                    "padding: 0",
+                    "overflow: visible"
+                ].join(";");
+                sandboxHost.innerHTML = buildA4SheetHTML();
+                document.body.appendChild(sandboxHost);
+
+                const sheetEl = sandboxHost.firstElementChild;
+
+                // انتظار إطاري رسم لضمان استقرار تخطيط الجداول والخطوط العربية
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+                // 3. قياس الارتفاع الفعلي للمحتوى وضبط التحجيم النسبي التلقائي لاحتوائه داخل 1122px دون قص
+                const A4_WIDTH_PX = 794;
+                const A4_HEIGHT_PX = 1123;
+                const actualHeight = sheetEl.scrollHeight;
+
+                if (actualHeight > 1110) {
+                    const fitScale = 1115 / actualHeight;
+                    sheetEl.style.transformOrigin = "top right";
+                    sheetEl.style.transform = `scale(${fitScale})`;
+                    sheetEl.style.height = `${actualHeight}px`;
+                    sandboxHost.style.height = `${A4_HEIGHT_PX}px`;
+                    sandboxHost.style.overflow = "hidden";
+                } else {
+                    sheetEl.style.height = `${A4_HEIGHT_PX}px`;
+                    sandboxHost.style.height = `${A4_HEIGHT_PX}px`;
+                }
+
+                // 4. التقاط اللقطة بدقة متوازنة تناسب ذاكرة الهواتف المحمولة
+                const isMobileDevice = window.innerWidth <= 768;
+                const captureScale = isMobileDevice ? 1.75 : 2;
+
+                const canvas = await html2canvas(sandboxHost, {
+                    scale: captureScale,
+                    width: A4_WIDTH_PX,
+                    height: A4_HEIGHT_PX,
+                    windowWidth: A4_WIDTH_PX,
+                    windowHeight: A4_HEIGHT_PX,
+                    scrollX: 0,
+                    scrollY: 0,
+                    x: 0,
+                    y: 0,
+                    useCORS: true,
+                    backgroundColor: "#ffffff",
+                    logging: false
                 });
-                const pct = Math.round((completedSteps / 24) * 100);
 
-                // بناء صفوف الأرباع لقالب A4
-                let a4QuartersRows = "";
-                for (let w = 0; w < 4; w++) {
-                    [w * 2, w * 2 + 1].forEach((qIdx, subIdx) => {
-                        const qData = rec.quarters[qIdx];
-                        const isFirst = subIdx === 0;
-                        const topBorder = (w > 0 && isFirst) ? "border-top: 2px solid #0f5132;" : "";
-                        a4QuartersRows += `
-                            <tr>
-                                ${isFirst ? `<td rowspan="2" style="background:#f0fdf4;color:#0f5132;font-weight:700;text-align:center;width:13%;${topBorder}">${WEEK_LABELS[w].title}<br><span style="font-weight:400;font-size:8pt;">(${WEEK_LABELS[w].sub})</span></td>` : ""}
-                                <td style="text-align:center;font-weight:700;width:9%;${topBorder}">الربع ${qIdx + 1}</td>
-                                <td style="font-family:'Amiri',serif;font-size:11pt;color:#0f172a;${topBorder}">${juzInfo.quarters[qIdx]}</td>
-                                <td style="text-align:center;width:12%;color:#334155;${topBorder}">${qData.day || "—"}</td>
-                                <td style="text-align:center;width:9%;${topBorder}"><span class="a4-check ${qData.memorized ? "checked" : ""}">${qData.memorized ? "✓" : ""}</span></td>
-                                <td style="text-align:center;width:10%;${topBorder}"><span class="a4-check ${qData.anchored ? "checked" : ""}">${qData.anchored ? "✓" : ""}</span></td>
-                                <td style="text-align:center;width:10%;${topBorder}"><span class="a4-check ${qData.reviewed ? "checked" : ""}">${qData.reviewed ? "✓" : ""}</span></td>
-                            </tr>
-                        `;
-                    });
+                // 5. إنشاء ملف PDF بمقاس A4 قياسي (210mm × 297mm) وإدراج الصورة في صفحة واحدة فقط
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: "portrait",
+                    unit: "mm",
+                    format: "a4",
+                    compress: true
+                });
+
+                const pageWidthMm = 210;
+                const pageHeightMm = 297;
+                let finalW = pageWidthMm;
+                let finalH = (canvas.height * finalW) / canvas.width;
+
+                if (finalH > pageHeightMm) {
+                    finalH = pageHeightMm;
+                    finalW = (canvas.width * finalH) / canvas.height;
                 }
 
-                // بناء صفوف الانضباط الأسبوعي لقالب A4
-                let a4RoutineRows = "";
-                for (let w = 0; w < 4; w++) {
-                    let cells = "";
-                    for (let d = 0; d < 7; d++) {
-                        const isHifz = (d === 0 || d === 2);
-                        const isChecked = rec.routine[w][d];
-                        cells += `<td style="text-align:center;${isHifz ? "background:#ecfdf5;" : ""}"><span class="a4-check ${isChecked ? "checked" : ""}">${isChecked ? "✓" : ""}</span></td>`;
-                    }
-                    a4RoutineRows += `
-                        <tr>
-                            <td style="font-weight:700;background:#f8fafc;text-align:right;padding-right:8px;">${WEEK_LABELS[w].title}</td>
-                            ${cells}
-                        </tr>
-                    `;
-                }
+                const offsetX = (pageWidthMm - finalW) / 2;
+                const imgData = canvas.toDataURL("image/jpeg", 0.95);
+                pdf.addImage(imgData, "JPEG", offsetX, 0, finalW, finalH, undefined, "FAST");
 
-                const wrapper = document.getElementById("pdf-export-wrapper");
-                wrapper.innerHTML = `
-                    <div class="a4-sheet" id="a4SheetTarget">
-                        <!-- الترويسة -->
-                        <div style="border-bottom:2.5px solid #0f5132;padding-bottom:8px;display:flex;justify-content:space-between;align-items:flex-end;">
-                            <div>
-                                <div style="font-family:'Amiri',serif;font-size:20pt;font-weight:700;color:#0f5132;line-height:1.2;">بطاقة المتابعة الشهرية لحفظ القرآن الكريم</div>
-                                <div style="font-size:9.5pt;color:#475569;margin-top:2px;">الخطة: حفظ جزء كامل (8 أرباع) شهريًا بمعدل ربعين في الأسبوع</div>
-                            </div>
-                            <table style="border-collapse:collapse;font-size:9pt;">
-                                <tr>
-                                    <td style="background:#ecfdf5;color:#0f5132;font-weight:700;padding:3px 8px;border:1px solid #cbd5e1;">اسم الحافظ:</td>
-                                    <td style="padding:3px 10px;border:1px solid #cbd5e1;font-weight:700;min-width:130px;">${holderName || "........................................"}</td>
-                                </tr>
-                                <tr>
-                                    <td style="background:#ecfdf5;color:#0f5132;font-weight:700;padding:3px 8px;border:1px solid #cbd5e1;">الجزء / السور:</td>
-                                    <td style="padding:3px 10px;border:1px solid #cbd5e1;font-weight:700;">${juzInfo.name}</td>
-                                </tr>
-                                <tr>
-                                    <td style="background:#ecfdf5;color:#0f5132;font-weight:700;padding:3px 8px;border:1px solid #cbd5e1;">الشهر / الإنجاز:</td>
-                                    <td style="padding:3px 10px;border:1px solid #cbd5e1;">${monthName || ".................."} &nbsp;|&nbsp; <strong style="color:#0f5132;">${pct}%</strong></td>
-                                </tr>
-                            </table>
-                        </div>
-
-                        <!-- القسم الأول: جدول الأرباع الثمانية -->
-                        <div>
-                            <div style="font-size:11pt;font-weight:700;color:#0f5132;margin-bottom:4px;display:flex;justify-content:space-between;">
-                                <span>أولًا: جدول إنجاز أرباع الجزء الثمانية (${juzInfo.surahs})</span>
-                                <span style="font-size:8.5pt;font-weight:400;color:#64748b;">24 مرحلة إتقان</span>
-                            </div>
-                            <table class="a4-table" style="font-size:8.8pt;">
-                                <thead>
-                                    <tr style="background:#0f5132;color:#ffffff;">
-                                        <th style="border-color:#0f5132;text-align:center;">الأسبوع</th>
-                                        <th style="border-color:#0f5132;text-align:center;">الربع</th>
-                                        <th style="border-color:#0f5132;text-align:right;">مطلع الربع وموضعه في المصحف</th>
-                                        <th style="border-color:#0f5132;text-align:center;">يوم الحفظ</th>
-                                        <th style="border-color:#0f5132;text-align:center;">حفظ جديد</th>
-                                        <th style="border-color:#0f5132;text-align:center;">تثبيت وصلاة</th>
-                                        <th style="border-color:#0f5132;text-align:center;">ربط ومراجعة</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${a4QuartersRows}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <!-- القسم الثاني: بطاقة الانضباط الأسبوعي -->
-                        <div>
-                            <div style="font-size:11pt;font-weight:700;color:#0f5132;margin-bottom:4px;display:flex;justify-content:space-between;">
-                                <span>ثانيًا: بطاقة الانضباط الأسبوعي (المتابعة اليومية لـ 7 أيام)</span>
-                                <span style="font-size:8.5pt;font-weight:400;color:#64748b;">الأيام المظللة للحفظ الجديد</span>
-                            </div>
-                            <table class="a4-table" style="font-size:8.5pt;">
-                                <thead>
-                                    <tr style="background:#f1f5f9;color:#0f5132;">
-                                        <th style="text-align:right;width:16%;">الأسبوع</th>
-                                        <th style="background:#dcfce7;text-align:center;">اليوم 1<br><span style="font-weight:400;font-size:7.5pt;">حفظ الربع 1</span></th>
-                                        <th style="text-align:center;">اليوم 2<br><span style="font-weight:400;font-size:7.5pt;">تثبيت + استماع</span></th>
-                                        <th style="background:#dcfce7;text-align:center;">اليوم 3<br><span style="font-weight:400;font-size:7.5pt;">حفظ الربع 2</span></th>
-                                        <th style="text-align:center;">اليوم 4<br><span style="font-weight:400;font-size:7.5pt;">ربط الربعين</span></th>
-                                        <th style="text-align:center;">اليوم 5<br><span style="font-weight:400;font-size:7.5pt;">مراجعة قريبة</span></th>
-                                        <th style="text-align:center;">اليوم 6<br><span style="font-weight:400;font-size:7.5pt;">مراجعة قديمة</span></th>
-                                        <th style="text-align:center;">اليوم 7<br><span style="font-weight:400;font-size:7.5pt;">تفقد وتلاوة</span></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${a4RoutineRows}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <!-- القسم الثالث: التقييم الختامي -->
-                        <div>
-                            <div style="font-size:11pt;font-weight:700;color:#0f5132;margin-bottom:4px;">ثالثًا: التقييم الختامي وملاحظات التثبيت</div>
-                            <table class="a4-table" style="font-size:8.8pt;">
-                                <tr>
-                                    <th style="background:#f8fafc;color:#0f5132;text-align:right;width:25%;">تسميع الجزء كاملًا غيبًا:</th>
-                                    <td>
-                                        <span style="margin-left:18px;"><span class="a4-check ${rec.rating === "excellent" ? "checked" : ""}">${rec.rating === "excellent" ? "✓" : ""}</span> متقن تمامًا</span>
-                                        <span style="margin-left:18px;"><span class="a4-check ${rec.rating === "good" ? "checked" : ""}">${rec.rating === "good" ? "✓" : ""}</span> جيد (يحتاج تثبيتًا)</span>
-                                        <span><span class="a4-check ${rec.rating === "repeat" ? "checked" : ""}">${rec.rating === "repeat" ? "✓" : ""}</span> يُعاد تسميعه</span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th style="background:#f8fafc;color:#0f5132;text-align:right;height:36px;">مواضع المتشابهات والتردد:</th>
-                                    <td style="color:#334155;">${rec.notes ? rec.notes.replace(/\n/g, " — ") : ""}</td>
-                                </tr>
-                            </table>
-                        </div>
-
-                        <!-- التذييل -->
-                        <div style="border-top:1px solid #cbd5e1;padding-top:5px;display:flex;justify-content:space-between;font-size:8pt;color:#64748b;">
-                            <span>قاعدة الانتقال: لا تبدأ في جزء الشهر الجديد إلا بعد سرد أرباع هذا الجزء الثمانية متتالية غيبًا.</span>
-                            <span>مصحف المدينة المنورة (صفحة 1 من 1)</span>
-                        </div>
-                    </div>
-                `;
-
-                const targetElement = document.getElementById("a4SheetTarget");
                 const safeName = holderName ? `_${holderName.replace(/\s+/g, "_")}` : "";
                 const fileName = `خطة_حفظ_الجزء_${juzInfo.id}${safeName}.pdf`;
+                pdf.save(fileName);
 
-                const opt = {
-                    margin: 0,
-                    filename: fileName,
-                    image: { type: 'jpeg', quality: 0.98 },
-                    html2canvas: {
-                        scale: 2,
-                        useCORS: true,
-                        letterRendering: false,
-                        width: 794,
-                        height: 1122,
-                        windowWidth: 794
-                    },
-                    jsPDF: {
-                        unit: 'px',
-                        format: [794, 1122],
-                        orientation: 'portrait'
-                    }
-                };
-
-                await html2pdf().set(opt).from(targetElement).save();
-                wrapper.innerHTML = "";
-                showToast("تم حفظ ملف PDF (صفحة A4 واحدة) بنجاح");
+                showToast("تم حفظ ملف PDF (صفحة A4 كاملة) بنجاح");
             } catch (error) {
                 console.error("فشل توليد PDF:", error);
-                showToast("حدث خطأ أثناء تجهيز الملف، يرجى المحاولة مرة أخرى");
+                showToast("تعذر حفظ الملف، حاول مرة أخرى من متصفح الهاتف");
             } finally {
+                if (sandboxHost && sandboxHost.parentNode) {
+                    sandboxHost.parentNode.removeChild(sandboxHost);
+                }
                 btn.disabled = false;
                 btn.innerHTML = originalHtml;
             }
