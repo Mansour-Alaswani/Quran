@@ -2,10 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>متابع حفظ القرآن الكريم الشهري | جزء لكل شهر</title>
     <!-- تحميل مكتبة Tailwind CSS للتصميم المتجاوب -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل مكتبة html2pdf لتصدير ملف PDF مباشر بجودة عالية -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <!-- تحميل خط Amiri للآيات والعناوين وخط Tajawal لواجهة المستخدم -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,8 +33,10 @@
     </script>
 
     <style>
-        /* تنسيقات مخصصة للخطوط والتأثيرات البصرية والطباعة */
-        body {
+        /* منع التمرير الأفقي وضمان التوافق الكامل مع الهواتف */
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
             font-family: 'Tajawal', sans-serif;
             background-color: #f4f7f5;
             background-image: radial-gradient(#0f513212 1px, transparent 1px);
@@ -43,14 +47,14 @@
             font-family: 'Amiri', serif;
         }
 
-        /* تنسيق مربع الاختيار التفاعلي */
+        /* تنسيق مربع الاختيار التفاعلي بحجم مريح للمس على الهاتف */
         .custom-checkbox {
             appearance: none;
             -webkit-appearance: none;
-            width: 1.35rem;
-            height: 1.35rem;
+            width: 1.5rem;
+            height: 1.5rem;
             border: 2px solid #0f5132;
-            border-radius: 0.375rem;
+            border-radius: 0.45rem;
             background-color: #ffffff;
             cursor: pointer;
             display: inline-flex;
@@ -58,12 +62,16 @@
             justify-content: center;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
+            flex-shrink: 0;
         }
 
         .custom-checkbox:hover {
             border-color: #059669;
             background-color: #ecfdf5;
-            transform: scale(1.06);
+        }
+
+        .custom-checkbox:active {
+            transform: scale(0.92);
         }
 
         .custom-checkbox:checked {
@@ -73,236 +81,242 @@
 
         .custom-checkbox:checked::after {
             content: '';
-            width: 0.4rem;
-            height: 0.75rem;
+            width: 0.42rem;
+            height: 0.8rem;
             border: solid #ffffff;
             border-width: 0 2.5px 2.5px 0;
             transform: rotate(45deg);
             margin-bottom: 2px;
         }
 
-        /* تنسيق خاص للطباعة بحجم A4 */
-        @media print {
-            @page {
-                size: A4 portrait;
-                margin: 10mm 12mm;
-            }
-            body {
-                background: #ffffff !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                font-size: 10pt !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-            .print-only {
-                display: block !important;
-            }
-            .print-container {
-                max-width: 100% !important;
-                width: 100% !important;
-                box-shadow: none !important;
-                border: none !important;
-                padding: 0 !important;
-                margin: 0 !important;
-            }
-            .print-card {
-                box-shadow: none !important;
-                border: 1px solid #cbd5e1 !important;
-                border-radius: 6px !important;
-                margin-bottom: 10px !important;
-                padding: 10px !important;
-                break-inside: avoid;
-            }
-            table {
-                font-size: 9pt !important;
-            }
-            th, td {
-                padding: 4px 6px !important;
-            }
-            input[type="text"], textarea, select {
-                border: none !important;
-                background: transparent !important;
-                padding: 0 !important;
-                resize: none !important;
-            }
-            .custom-checkbox {
-                width: 14px !important;
-                height: 14px !important;
-                border-radius: 2px !important;
-            }
+        /* قالب تصدير PDF بمقاس A4 بالضبط (210mm × 297mm) صفحة واحدة */
+        #pdf-export-wrapper {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            width: 794px; /* عرض A4 بدقة 96 DPI */
+            z-index: -10;
+            pointer-events: none;
+        }
+
+        .a4-sheet {
+            width: 794px;
+            height: 1122px; /* ارتفاع A4 الدقيق لتجنب أي انقسام لصفحة ثانية */
+            background: #ffffff;
+            padding: 24px 30px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #1e293b;
+            font-family: 'Tajawal', sans-serif;
+            direction: rtl;
+            overflow: hidden;
+        }
+
+        .a4-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .a4-table th, .a4-table td {
+            border: 1px solid #cbd5e1;
+            padding: 4px 6px;
+            vertical-align: middle;
+        }
+
+        .a4-check {
+            display: inline-block;
+            width: 13px;
+            height: 13px;
+            border: 1.5px solid #0f5132;
+            border-radius: 2px;
+            text-align: center;
+            line-height: 11px;
+            font-size: 10px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #ffffff;
+        }
+
+        .a4-check.checked {
+            background-color: #0f5132;
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen pb-12">
+<body class="text-slate-800 antialiased min-h-screen pb-14">
 
-    <!-- شريط التنقل العلوي والأدوات (يُخفى عند الطباعة) -->
-    <header class="no-print bg-gradient-to-l from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-lg sticky top-0 z-30 border-b border-amber-500/30">
-        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
+    <!-- شريط التنقل العلوي والأدوات -->
+    <header class="bg-gradient-to-l from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-lg sticky top-0 z-30 border-b border-amber-500/30">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
             <!-- الشعار والعنوان -->
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shadow-inner">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">متابع حفظ القرآن الكريم الشهري</h1>
-                    <p class="text-xs text-emerald-200">خطة جزء واحد شهريًا • 8 أرباع (ربعان أسبوعيًا)</p>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">متابع حفظ القرآن الشهري</h1>
+                    <p class="text-[11px] sm:text-xs text-emerald-200">خطة جزء شهريًا • ربعان أسبوعيًا</p>
                 </div>
             </div>
 
             <!-- أزرار التحكم السريعة -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <span id="saveIndicator" class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-emerald-950/60 text-emerald-200 px-3 py-1.5 rounded-lg border border-emerald-700/50 transition-opacity duration-300">
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <span id="saveIndicator" class="hidden md:inline-flex items-center gap-1.5 text-xs bg-emerald-950/60 text-emerald-200 px-2.5 py-1.5 rounded-lg border border-emerald-700/50">
                     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                     <span>محفوظ تلقائيًا</span>
                 </span>
 
-                <button onclick="openResetModal()" class="px-3 py-2 rounded-xl bg-emerald-800/80 hover:bg-red-900/80 text-emerald-100 hover:text-white text-xs sm:text-sm font-medium border border-emerald-700/60 transition flex items-center gap-1.5" title="تصفير بيانات الجزء الحالي">
+                <!-- زر النسخ الاحتياطي -->
+                <button onclick="openBackupModal()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 text-xs sm:text-sm font-medium border border-emerald-700/60 transition flex items-center gap-1.5" title="تصدير أو استيراد نسخة احتياطية">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                    <span class="hidden sm:inline">النسخ الاحتياطي</span>
+                </button>
+
+                <!-- زر تصفير الجزء -->
+                <button onclick="openResetModal()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-emerald-800/80 hover:bg-red-900/80 text-emerald-100 hover:text-white text-xs sm:text-sm font-medium border border-emerald-700/60 transition flex items-center gap-1.5" title="تصفير بيانات الجزء الحالي">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
-                    <span class="hidden md:inline">إعادة ضبط الجزء</span>
+                    <span class="hidden lg:inline">تصفير الجزء</span>
                 </button>
 
-                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                <!-- زر حفظ ملف PDF -->
+                <button id="downloadPdfBtn" onclick="downloadSinglePagePDF()" class="px-3.5 py-2 sm:px-4 sm:py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-emerald-950 font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
-                    <span>طباعة البطاقة (A4)</span>
+                    <span>حفظ ملف PDF</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- الحاوية الرئيسية -->
-    <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-6 print-container">
+    <!-- الحاوية الرئيسية المتوافقة مع الهواتف -->
+    <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
 
-        <!-- ترويسة خاصة بالطباعة فقط -->
-        <div class="hidden print-only border-b-2 border-emerald-900 pb-3 mb-4">
-            <div class="flex justify-between items-end">
-                <div>
-                    <h1 class="quran-text text-2xl font-bold text-emerald-900">برنامج المتابعة الشهرية لحفظ القرآن الكريم</h1>
-                    <p class="text-xs text-slate-600 mt-0.5">الخطة: حفظ جزء كامل (8 أرباع) شهريًا بمعدل ربعين في الأسبوع</p>
-                </div>
-                <div class="text-left text-xs space-y-1 border border-slate-300 rounded p-2 bg-slate-50">
-                    <div><strong class="text-emerald-900">الجزء:</strong> <span id="printJuzName">الجزء الأول</span></div>
-                    <div><strong class="text-emerald-900">الشهر:</strong> <span id="printMonthName">—</span></div>
-                    <div><strong class="text-emerald-900">نسبة الإنجاز:</strong> <span id="printProgressText">0%</span></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- لوحة اختيار الجزء والشهر ونسبة الإنجاز (تُخفى عناصر التحكم عند الطباعة وتُستبدل بالترويسة أعلاه) -->
-        <section class="no-print bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-6 mb-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <!-- لوحة بيانات الحافظ والجزء والشهر ونسبة الإنجاز -->
+        <section class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-6 mb-5">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                 
+                <!-- حقل اسم الحافظ -->
+                <div class="md:col-span-4 space-y-1.5">
+                    <label for="memorizerNameInput" class="flex items-center gap-1.5 text-xs font-bold text-emerald-900">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        <span>اسم الحافظ / الحافظة</span>
+                    </label>
+                    <input type="text" id="memorizerNameInput" oninput="saveGlobalMeta('memorizerName', this.value)" placeholder="اكتب اسمك هنا ليظهر في البطاقة..." class="w-full bg-amber-50/40 border border-amber-300/80 text-slate-900 font-bold text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                </div>
+
                 <!-- التنقل بين الأجزاء -->
-                <div class="lg:col-span-5 space-y-2">
-                    <label for="juzSelector" class="block text-xs font-bold text-emerald-900 uppercase tracking-wider">اختر الجزء القرآني (1 - 30)</label>
+                <div class="md:col-span-5 space-y-1.5">
+                    <label for="juzSelector" class="block text-xs font-bold text-emerald-900">اختر الجزء القرآني (1 - 30)</label>
                     <div class="flex items-center gap-2">
-                        <button onclick="changeJuz(-1)" id="prevJuzBtn" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition disabled:opacity-40" title="الجزء السابق">
+                        <button onclick="changeJuz(-1)" id="prevJuzBtn" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-900 border border-emerald-200 transition disabled:opacity-40 shrink-0" title="الجزء السابق" aria-label="الجزء السابق">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                         </button>
                         
-                        <select id="juzSelector" onchange="selectJuz(this.value)" class="w-full bg-emerald-50/60 border border-emerald-200 text-emerald-950 font-bold text-sm sm:text-base rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition cursor-pointer">
-                            <!-- تُملأ الخيارات تلقائيًا عبر JavaScript -->
+                        <select id="juzSelector" onchange="selectJuz(this.value)" class="w-full bg-emerald-50/70 border border-emerald-200 text-emerald-950 font-bold text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition cursor-pointer">
+                            <!-- تُملأ تلقائيًا -->
                         </select>
 
-                        <button onclick="changeJuz(1)" id="nextJuzBtn" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition disabled:opacity-40" title="الجزء التالي">
+                        <button onclick="changeJuz(1)" id="nextJuzBtn" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-900 border border-emerald-200 transition disabled:opacity-40 shrink-0" title="الجزء التالي" aria-label="الجزء التالي">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                         </button>
                     </div>
                 </div>
 
-                <!-- اسم الشهر والمعلومات -->
-                <div class="lg:col-span-3 space-y-2">
-                    <label for="monthInput" class="block text-xs font-bold text-emerald-900 uppercase tracking-wider">الشهر / التاريخ المستهدف</label>
-                    <input type="text" id="monthInput" oninput="saveMeta('month', this.value)" placeholder="مثال: رمضان 1448 هـ / مارس" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                <!-- اسم الشهر -->
+                <div class="md:col-span-3 space-y-1.5">
+                    <label for="monthInput" class="block text-xs font-bold text-emerald-900">الشهر المستهدف</label>
+                    <input type="text" id="monthInput" oninput="saveMeta('month', this.value)" placeholder="مثال: رمضان 1448 هـ" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                </div>
+            </div>
+
+            <!-- شريط التقدم المرئي وبطاقة السور -->
+            <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                <div class="lg:col-span-7 flex flex-wrap items-center gap-2 text-sm">
+                    <span class="px-3 py-1 rounded-lg bg-emerald-900 text-amber-300 font-quran text-base font-bold" id="juzTitleDisplay">الجزء الأول</span>
+                    <span class="text-slate-700 font-medium" id="juzSurahsDisplay">الفاتحة (1) — البقرة (141)</span>
                 </div>
 
-                <!-- شريط التقدم المرئي للجزء -->
-                <div class="lg:col-span-4 bg-gradient-to-br from-emerald-50 to-amber-50/40 rounded-xl p-3.5 border border-emerald-200/70">
+                <div class="lg:col-span-5 bg-gradient-to-br from-emerald-50 to-amber-50/50 rounded-xl p-3 border border-emerald-200/70">
                     <div class="flex justify-between items-center mb-1.5">
                         <span class="text-xs font-bold text-emerald-900">إنجاز الجزء الحالي</span>
                         <span id="progressPercentage" class="text-sm font-extrabold text-emerald-800">0%</span>
                     </div>
-                    <div class="w-full bg-emerald-200/60 rounded-full h-3 overflow-hidden p-0.5">
+                    <div class="w-full bg-emerald-200/60 rounded-full h-2.5 overflow-hidden p-0.5">
                         <div id="progressBar" class="bg-gradient-to-l from-emerald-600 to-emerald-800 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
                     </div>
-                    <div class="flex justify-between items-center mt-2 text-[11px] text-slate-600">
+                    <div class="flex justify-between items-center mt-1.5 text-[11px] text-slate-600">
                         <span id="quartersCompletedText">0 من 8 أرباع مكتملة</span>
-                        <span id="totalJuzCompletedBadge" class="font-semibold text-amber-700">الأجزاء المنجزة: 0/30</span>
+                        <span id="totalJuzCompletedBadge" class="font-bold text-amber-700">الأجزاء المنجزة: 0/30</span>
                     </div>
-                </div>
-            </div>
-
-            <!-- بطاقة تعريفية بالجزء المختار والسور -->
-            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-sm">
-                <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-lg bg-emerald-900 text-amber-300 font-quran text-base font-bold" id="juzTitleDisplay">الجزء الأول</span>
-                    <span class="text-slate-600 font-medium" id="juzSurahsDisplay">الفاتحة (1) — البقرة (141)</span>
-                </div>
-                <div class="text-xs text-slate-500 flex items-center gap-4">
-                    <span>المقدار: <strong>حزبان (8 أرباع)</strong></span>
-                    <span>المعدل: <strong>ربعان أسبوعيًا</strong></span>
                 </div>
             </div>
         </section>
 
-        <!-- القسم الأول: جدول إنجاز أرباع الجزء الثمانية -->
-        <section class="print-card bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-6 mb-6">
+        <!-- القسم الأول: جدول / بطاقات إنجاز أرباع الجزء الثمانية -->
+        <section class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-6 mb-5">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
                 <div>
                     <h2 class="text-base sm:text-lg font-bold text-emerald-950 flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
-                        أولًا: جدول إنجاز أرباع الجزء الثمانية (4 أسابيع)
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block shrink-0"></span>
+                        أولًا: إنجاز أرباع الجزء الثمانية (4 أسابيع)
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">يُعرض مطلع كل ربع تلقائيًا؛ حدد يوم الحفظ وأشّر على مراحل الإتقان الثلاث لكل ربع</p>
+                    <p class="text-xs text-slate-500 mt-0.5">حدد يوم الحفظ وأشّر على مراحل الإتقان الثلاث لكل ربع</p>
                 </div>
-                <span class="no-print text-xs bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full font-medium border border-emerald-200">
-                    24 مرحلة إتقان في الشهر
+                <span class="text-xs bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full font-medium border border-emerald-200">
+                    24 مرحلة إتقان
                 </span>
             </div>
 
-            <div class="overflow-x-auto">
+            <!-- عرض متجاوب للهواتف (بطاقات أسبوعية مريحة للمس دون تمرير أفقي) -->
+            <div id="mobileQuartersContainer" class="space-y-4 md:hidden">
+                <!-- تُولّد البطاقات تلقائيًا للهواتف -->
+            </div>
+
+            <!-- عرض الجدول للشاشات المتوسطة والكبيرة (md فما فوق) -->
+            <div class="hidden md:block">
                 <table class="w-full border-collapse text-right text-sm">
                     <thead>
                         <tr class="bg-emerald-900 text-white">
-                            <th class="py-3 px-3 rounded-tr-xl border border-emerald-800 text-center w-28">الأسبوع</th>
+                            <th class="py-3 px-2.5 rounded-tr-xl border border-emerald-800 text-center w-28">الأسبوع</th>
                             <th class="py-3 px-2 border border-emerald-800 text-center w-20">الربع</th>
                             <th class="py-3 px-3 border border-emerald-800">مطلع الربع وموضعه في المصحف</th>
                             <th class="py-3 px-2 border border-emerald-800 text-center w-32">يوم الحفظ</th>
-                            <th class="py-3 px-2 border border-emerald-800 text-center w-24">حفظ جديد</th>
+                            <th class="py-3 px-2 border border-emerald-800 text-center w-20">حفظ جديد</th>
                             <th class="py-3 px-2 border border-emerald-800 text-center w-24">تثبيت وصلاة</th>
                             <th class="py-3 px-2 rounded-tl-xl border border-emerald-800 text-center w-24">ربط ومراجعة</th>
                         </tr>
                     </thead>
                     <tbody id="quartersTableBody" class="divide-y divide-slate-200">
-                        <!-- يتم توليد صفوف الأرباع الثمانية تلقائيًا عبر JavaScript -->
+                        <!-- يُولّد تلقائيًا للشاشات الكبيرة -->
                     </tbody>
                 </table>
             </div>
         </section>
 
         <!-- القسم الثاني: بطاقة الانضباط الأسبوعي (7 أيام × 4 أسابيع) -->
-        <section class="print-card bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-6 mb-6">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-emerald-950 flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>
-                        ثانيًا: بطاقة الانضباط الأسبوعي (المتابعة اليومية لـ 7 أيام)
-                    </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">يومان للحفظ الجديد (مظللان بالأخضر) وبقية الأيام للتثبيت والربط والمراجعة التراكمية</p>
-                </div>
+        <section class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-6 mb-5">
+            <div class="pb-3 mb-4 border-b border-slate-200">
+                <h2 class="text-base sm:text-lg font-bold text-emerald-950 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block shrink-0"></span>
+                    ثانيًا: بطاقة الانضباط الأسبوعي (7 أيام)
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">يومان للحفظ الجديد (مظللان بالأخضر) وبقية الأيام للتثبيت والمراجعة</p>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full border-collapse text-center text-xs sm:text-sm">
+            <!-- عرض متجاوب للهواتف: بطاقة لكل أسبوع بأزرار يومية كبيرة واضحة -->
+            <div id="mobileRoutineContainer" class="space-y-3 md:hidden">
+                <!-- يُولّد تلقائيًا للهواتف -->
+            </div>
+
+            <!-- عرض الجدول للشاشات الكبيرة -->
+            <div class="hidden md:block">
+                <table class="w-full border-collapse text-center text-sm">
                     <thead>
                         <tr class="bg-slate-100 text-emerald-950 font-bold">
                             <th class="py-2.5 px-3 border border-slate-200 text-right w-28 bg-slate-50">الأسبوع / اليوم</th>
@@ -337,17 +351,17 @@
                         </tr>
                     </thead>
                     <tbody id="routineTableBody" class="divide-y divide-slate-200">
-                        <!-- يتم توليد أسابيع الانضباط الأربعة عبر JavaScript -->
+                        <!-- يُولّد تلقائيًا للشاشات الكبيرة -->
                     </tbody>
                 </table>
             </div>
         </section>
 
         <!-- القسم الثالث: التقييم الختامي والملاحظات -->
-        <section class="print-card bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-6">
+        <section class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-6">
             <div class="pb-3 mb-4 border-b border-slate-200">
                 <h2 class="text-base sm:text-lg font-bold text-emerald-950 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block shrink-0"></span>
                     ثالثًا: التقييم الختامي وإغلاق الجزء
                 </h2>
             </div>
@@ -357,15 +371,15 @@
                 <div class="md:col-span-5 bg-slate-50 rounded-xl p-4 border border-slate-200/80">
                     <span class="block text-xs font-bold text-emerald-900 mb-3">تسميع الجزء كاملًا غيبًا في نهاية الشهر:</span>
                     <div class="space-y-2.5 text-sm">
-                        <label class="flex items-center gap-2.5 cursor-pointer">
+                        <label class="flex items-center gap-2.5 cursor-pointer p-1.5 rounded-lg hover:bg-white transition">
                             <input type="radio" name="juzRating" value="excellent" onchange="saveMeta('rating', this.value)" class="w-4 h-4 accent-emerald-800">
                             <span class="font-medium text-slate-800">متقن تمامًا (جاهز للجزء التالي)</span>
                         </label>
-                        <label class="flex items-center gap-2.5 cursor-pointer">
+                        <label class="flex items-center gap-2.5 cursor-pointer p-1.5 rounded-lg hover:bg-white transition">
                             <input type="radio" name="juzRating" value="good" onchange="saveMeta('rating', this.value)" class="w-4 h-4 accent-emerald-800">
                             <span class="font-medium text-slate-800">جيد (يحتاج مراجعة وتثبيتًا إضافيًا)</span>
                         </label>
-                        <label class="flex items-center gap-2.5 cursor-pointer">
+                        <label class="flex items-center gap-2.5 cursor-pointer p-1.5 rounded-lg hover:bg-white transition">
                             <input type="radio" name="juzRating" value="repeat" onchange="saveMeta('rating', this.value)" class="w-4 h-4 accent-emerald-800">
                             <span class="font-medium text-slate-800">يُعاد تسميعه قبل الانتقال</span>
                         </label>
@@ -388,21 +402,53 @@
 
     </main>
 
-    <!-- نافذة تأكيد إعادة الضبط (بديل مخصص لـ confirm) -->
-    <div id="resetModal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+    <!-- حاوية مخفية لتوليد ملف PDF بمقاس A4 دقيق صفحة واحدة -->
+    <div id="pdf-export-wrapper" aria-hidden="true"></div>
+
+    <!-- إشعار منبثق (Toast) للرسائل -->
+    <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-emerald-950 text-white px-4 py-2.5 rounded-xl shadow-xl border border-amber-400/40 text-xs sm:text-sm font-medium z-50 transition-all duration-300 opacity-0 pointer-events-none">
+        تم الحفظ بنجاح
+    </div>
+
+    <!-- نافذة تأكيد إعادة الضبط -->
+    <div id="resetModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-100">
             <div class="flex items-center gap-3 text-red-700 mb-3">
                 <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                 </div>
-                <h3 class="text-lg font-bold text-slate-900">إعادة ضبط بيانات الجزء</h3>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">إعادة ضبط بيانات الجزء</h3>
             </div>
             <p class="text-sm text-slate-600 leading-relaxed mb-6">
-                هل أنت متأكد من رغبتك في مسح جميع علامات الحفظ والمراجعة والملاحظات المسجلة لـ <strong id="modalJuzName" class="text-emerald-900">الجزء الحالي</strong>؟ لن تتأثر بقية الأجزاء.
+                هل أنت متأكد من مسح علامات الحفظ والمراجعة والملاحظات المسجلة لـ <strong id="modalJuzName" class="text-emerald-900">الجزء الحالي</strong>؟ لن تتأثر بقية الأجزاء.
             </p>
-            <div class="flex items-center justify-end gap-3">
-                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition">إلغاء</button>
-                <button onclick="confirmResetCurrentJuz()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-sm transition">نعم، مسح البيانات</button>
+            <div class="flex items-center justify-end gap-2.5">
+                <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition">إلغاء</button>
+                <button onclick="confirmResetCurrentJuz()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-sm transition">نعم، مسح البيانات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة النسخ الاحتياطي (تصدير واستيراد البيانات) -->
+    <div id="backupModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base sm:text-lg font-bold text-emerald-950">النسخ الاحتياطي ونقل البيانات</h3>
+                <button onclick="closeBackupModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+                يتم حفظ تقدمك تلقائيًا في متصفح هذا الجهاز. يمكنك تنزيل ملف نسخة احتياطية لنقل تقدمك إلى هاتف آخر أو الاحتفاظ به.
+            </p>
+            <div class="space-y-3">
+                <button onclick="exportBackupJSON()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>تصدير نسخة احتياطية (JSON)</span>
+                </button>
+                <label class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition border border-slate-300">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <span>استيراد نسخة احتياطية سابقة</span>
+                    <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                </label>
             </div>
         </div>
     </div>
@@ -809,12 +855,36 @@
             { title: "الأسبوع الثالث", sub: "ربع الحزب 2" },
             { title: "الأسبوع الرابع", sub: "إتمام الجزء" }
         ];
+        const ROUTINE_TASKS = [
+            { day: "اليوم 1", task: "حفظ الربع 1", isHifz: true },
+            { day: "اليوم 2", task: "تثبيت + استماع", isHifz: false },
+            { day: "اليوم 3", task: "حفظ الربع 2", isHifz: true },
+            { day: "اليوم 4", task: "ربط الربعين", isHifz: false },
+            { day: "اليوم 5", task: "مراجعة قريبة", isHifz: false },
+            { day: "اليوم 6", task: "مراجعة قديمة", isHifz: false },
+            { day: "اليوم 7", task: "تفقد وتلاوة", isHifz: false }
+        ];
 
-        const STORAGE_KEY = "quran_monthly_hifz_tracker_v1";
+        const STORAGE_KEY = "quran_monthly_hifz_tracker_v2";
         let appState = {
+            memorizerName: "",
             currentJuz: 1,
             juzRecords: {}
         };
+
+        // عرض رسالة تنبيه سريعة
+        function showToast(message) {
+            const toast = document.getElementById("toastNotification");
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove("opacity-0", "translate-y-2");
+            toast.classList.add("opacity-100", "translate-y-0");
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-2");
+                toast.classList.remove("opacity-100", "translate-y-0");
+            }, 2600);
+        }
 
         // تهيئة هيكل بيانات فارغ لجزء معين
         function createEmptyJuzRecord() {
@@ -832,46 +902,45 @@
             };
         }
 
-        // تحميل البيانات من localStorage
+        // تحميل البيانات من localStorage (مع دعم الترحيل من الإصدار الأول إن وجد)
         function loadState() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
+                const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("quran_monthly_hifz_tracker_v1");
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     if (parsed && typeof parsed === "object") {
-                        appState = parsed;
+                        appState = {
+                            memorizerName: parsed.memorizerName || "",
+                            currentJuz: parsed.currentJuz || 1,
+                            juzRecords: parsed.juzRecords || {}
+                        };
                     }
                 }
             } catch (e) {
                 console.error("خطأ في قراءة البيانات المحفوظة:", e);
             }
-            if (!appState.currentJuz || appState.currentJuz < 1 || appState.currentJuz > 30) {
+            if (appState.currentJuz < 1 || appState.currentJuz > 30) {
                 appState.currentJuz = 1;
-            }
-            if (!appState.juzRecords) {
-                appState.juzRecords = {};
             }
         }
 
-        // حفظ البيانات في localStorage مع مؤشر بصري
+        // حفظ البيانات في localStorage
         function persistState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                 const indicator = document.getElementById("saveIndicator");
                 if (indicator) {
-                    indicator.classList.remove("opacity-50");
                     indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span><span>جاري الحفظ...</span>`;
                     clearTimeout(window.saveTimeout);
                     window.saveTimeout = setTimeout(() => {
                         indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>محفوظ تلقائيًا</span>`;
-                    }, 600);
+                    }, 500);
                 }
             } catch (e) {
                 console.error("خطأ في حفظ البيانات:", e);
             }
         }
 
-        // الحصول على سجل الجزء الحالي أو إنشاؤه
         function getCurrentJuzRecord() {
             const jId = appState.currentJuz;
             if (!appState.juzRecords[jId]) {
@@ -880,7 +949,6 @@
             return appState.juzRecords[jId];
         }
 
-        // تعبئة قائمة الأجزاء الثلاثين
         function populateJuzSelector() {
             const selector = document.getElementById("juzSelector");
             selector.innerHTML = QURAN_JUZ_DATA.map(j => {
@@ -891,7 +959,6 @@
             selector.value = appState.currentJuz;
         }
 
-        // تغيير الجزء
         function selectJuz(juzId) {
             appState.currentJuz = parseInt(juzId, 10);
             persistState();
@@ -905,40 +972,49 @@
             }
         }
 
-        // حفظ الحقول النصية والتقييم
-        function saveMeta(field, value) {
-            const rec = getCurrentJuzRecord();
-            rec[field] = value;
-            if (field === "month") {
-                document.getElementById("printMonthName").textContent = value || "—";
-            }
+        function saveGlobalMeta(field, value) {
+            appState[field] = value;
             persistState();
         }
 
-        // تحديث يوم الحفظ للربع
+        function saveMeta(field, value) {
+            const rec = getCurrentJuzRecord();
+            rec[field] = value;
+            persistState();
+        }
+
         function updateQuarterDay(qIdx, dayValue) {
             const rec = getCurrentJuzRecord();
             rec.quarters[qIdx].day = dayValue;
             persistState();
+            // مزامنة القائمتين (الهاتف وسطح المكتب)
+            document.querySelectorAll(`[data-qday="${qIdx}"]`).forEach(el => {
+                if (el.value !== dayValue) el.value = dayValue;
+            });
         }
 
-        // تبديل حالة مرحلة من مراحل الربع
         function toggleQuarterStep(qIdx, stepKey, checked) {
             const rec = getCurrentJuzRecord();
             rec.quarters[qIdx][stepKey] = checked;
             persistState();
+            // مزامنة مربعات الاختيار بين الهاتف وسطح المكتب
+            document.querySelectorAll(`[data-qstep="${qIdx}-${stepKey}"]`).forEach(el => {
+                el.checked = checked;
+            });
             updateProgressUI();
             populateJuzSelector();
         }
 
-        // تبديل خانة الانضباط اليومي
         function toggleRoutineCell(weekIdx, dayIdx, checked) {
             const rec = getCurrentJuzRecord();
             rec.routine[weekIdx][dayIdx] = checked;
             persistState();
+            // مزامنة مربعات الانضباط بين الهاتف وسطح المكتب
+            document.querySelectorAll(`[data-routine="${weekIdx}-${dayIdx}"]`).forEach(el => {
+                el.checked = checked;
+            });
         }
 
-        // تحديث شريط التقدم والإحصائيات
         function updateProgressUI() {
             const rec = getCurrentJuzRecord();
             let totalSteps = 0;
@@ -953,11 +1029,9 @@
 
             const pct = Math.round((totalSteps / 24) * 100);
             document.getElementById("progressPercentage").textContent = `${pct}%`;
-            document.getElementById("printProgressText").textContent = `${pct}%`;
             document.getElementById("progressBar").style.width = `${pct}%`;
             document.getElementById("quartersCompletedText").textContent = `${completedQuarters} من 8 أرباع مكتملة`;
 
-            // حساب إجمالي الأجزاء المنجزة بالكامل
             let completedJuzCount = 0;
             for (let i = 1; i <= 30; i++) {
                 const r = appState.juzRecords[i];
@@ -968,36 +1042,35 @@
             document.getElementById("totalJuzCompletedBadge").textContent = `الأجزاء المنجزة: ${completedJuzCount}/30`;
         }
 
-        // رسم واجهة الجزء الحالي بالكامل
         function renderCurrentJuz() {
             const juzInfo = QURAN_JUZ_DATA.find(j => j.id === appState.currentJuz);
             const rec = getCurrentJuzRecord();
 
-            // تحديث الترويسة وأزرار التنقل
+            // تحديث البيانات العامة
+            document.getElementById("memorizerNameInput").value = appState.memorizerName || "";
             document.getElementById("juzSelector").value = juzInfo.id;
             document.getElementById("prevJuzBtn").disabled = juzInfo.id === 1;
             document.getElementById("nextJuzBtn").disabled = juzInfo.id === 30;
             document.getElementById("juzTitleDisplay").textContent = juzInfo.name;
             document.getElementById("juzSurahsDisplay").textContent = juzInfo.surahs;
-            document.getElementById("printJuzName").textContent = `${juzInfo.name} (${juzInfo.surahs})`;
 
-            // تحديث الحقول الوصفية
             document.getElementById("monthInput").value = rec.month || "";
-            document.getElementById("printMonthName").textContent = rec.month || "—";
             document.getElementById("juzNotes").value = rec.notes || "";
 
             const radios = document.querySelectorAll('input[name="juzRating"]');
             radios.forEach(r => { r.checked = (r.value === rec.rating); });
 
-            // بناء جدول الأرباع الثمانية (4 أسابيع × 2)
+            // 1. بناء جدول سطح المكتب + بطاقات الهواتف للأرباع الثمانية
             const tbody = document.getElementById("quartersTableBody");
-            let rowsHtml = "";
+            const mobileContainer = document.getElementById("mobileQuartersContainer");
+            let desktopRowsHtml = "";
+            let mobileCardsHtml = "";
 
             for (let w = 0; w < 4; w++) {
-                const q1Idx = w * 2;
-                const q2Idx = w * 2 + 1;
+                const qIndices = [w * 2, w * 2 + 1];
+                let mobileWeekQuartersHtml = "";
 
-                [q1Idx, q2Idx].forEach((qIdx, subIdx) => {
+                qIndices.forEach((qIdx, subIdx) => {
                     const qData = rec.quarters[qIdx];
                     const isFirstInWeek = subIdx === 0;
                     const borderTopClass = (w > 0 && isFirstInWeek) ? "border-t-2 border-t-emerald-800" : "";
@@ -1006,67 +1079,336 @@
                         `<option value="${d}" ${qData.day === d ? "selected" : ""}>${d || "اختر اليوم..."}</option>`
                     ).join("");
 
-                    rowsHtml += `
+                    // صف سطح المكتب
+                    desktopRowsHtml += `
                         <tr class="${borderTopClass} hover:bg-emerald-50/30 transition">
                             ${isFirstInWeek ? `
                                 <td rowspan="2" class="py-2.5 px-2 border border-slate-200 bg-emerald-50/80 text-center align-middle">
-                                    <div class="font-bold text-emerald-950 text-xs sm:text-sm">${WEEK_LABELS[w].title}</div>
+                                    <div class="font-bold text-emerald-950 text-sm">${WEEK_LABELS[w].title}</div>
                                     <div class="text-[11px] text-emerald-700 mt-0.5">(${WEEK_LABELS[w].sub})</div>
                                 </td>
                             ` : ""}
                             <td class="py-2.5 px-2 border border-slate-200 text-center font-bold text-slate-800">
                                 الربع ${qIdx + 1}
                             </td>
-                            <td class="py-2.5 px-3 border border-slate-200 quran-text text-base sm:text-lg text-slate-900 leading-snug">
+                            <td class="py-2.5 px-3 border border-slate-200 quran-text text-lg text-slate-900 leading-snug">
                                 ${juzInfo.quarters[qIdx]}
                             </td>
                             <td class="py-2.5 px-2 border border-slate-200 text-center">
-                                <select onchange="updateQuarterDay(${qIdx}, this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-700 focus:outline-none focus:border-emerald-600">
+                                <select data-qday="${qIdx}" onchange="updateQuarterDay(${qIdx}, this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-emerald-600">
                                     ${dayOptions}
                                 </select>
                             </td>
                             <td class="py-2.5 px-2 border border-slate-200 text-center">
-                                <input type="checkbox" class="custom-checkbox" ${qData.memorized ? "checked" : ""} onchange="toggleQuarterStep(${qIdx}, 'memorized', this.checked)" aria-label="حفظ جديد الربع ${qIdx + 1}">
+                                <input type="checkbox" data-qstep="${qIdx}-memorized" class="custom-checkbox" ${qData.memorized ? "checked" : ""} onchange="toggleQuarterStep(${qIdx}, 'memorized', this.checked)">
                             </td>
                             <td class="py-2.5 px-2 border border-slate-200 text-center">
-                                <input type="checkbox" class="custom-checkbox" ${qData.anchored ? "checked" : ""} onchange="toggleQuarterStep(${qIdx}, 'anchored', this.checked)" aria-label="تثبيت وصلاة الربع ${qIdx + 1}">
+                                <input type="checkbox" data-qstep="${qIdx}-anchored" class="custom-checkbox" ${qData.anchored ? "checked" : ""} onchange="toggleQuarterStep(${qIdx}, 'anchored', this.checked)">
                             </td>
                             <td class="py-2.5 px-2 border border-slate-200 text-center">
-                                <input type="checkbox" class="custom-checkbox" ${qData.reviewed ? "checked" : ""} onchange="toggleQuarterStep(${qIdx}, 'reviewed', this.checked)" aria-label="ربط ومراجعة الربع ${qIdx + 1}">
+                                <input type="checkbox" data-qstep="${qIdx}-reviewed" class="custom-checkbox" ${qData.reviewed ? "checked" : ""} onchange="toggleQuarterStep(${qIdx}, 'reviewed', this.checked)">
                             </td>
                         </tr>
                     `;
-                });
-            }
-            tbody.innerHTML = rowsHtml;
 
-            // بناء جدول الانضباط الأسبوعي (4 أسابيع × 7 أيام)
-            const routineBody = document.getElementById("routineTableBody");
-            let routineHtml = "";
-            for (let w = 0; w < 4; w++) {
-                let cells = "";
-                for (let d = 0; d < 7; d++) {
-                    const isHifzDay = (d === 0 || d === 2);
-                    const checked = rec.routine[w][d];
-                    cells += `
-                        <td class="py-2.5 px-2 border border-slate-200 ${isHifzDay ? "bg-emerald-50/70" : ""}">
-                            <input type="checkbox" class="custom-checkbox" ${checked ? "checked" : ""} onchange="toggleRoutineCell(${w}, ${d}, this.checked)" aria-label="${WEEK_LABELS[w].title} اليوم ${d + 1}">
-                        </td>
+                    // بطاقة الهاتف لكل ربع
+                    mobileWeekQuartersHtml += `
+                        <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-2xs space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md bg-emerald-900 text-white text-xs font-bold">الربع ${qIdx + 1}</span>
+                                <select data-qday="${qIdx}" onchange="updateQuarterDay(${qIdx}, this.value)" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:border-emerald-600">
+                                    ${dayOptions}
+                                </select>
+                            </div>
+                            <div class="quran-text text-lg text-slate-900 leading-relaxed bg-amber-50/40 px-3 py-2 rounded-lg border border-amber-200/50">
+                                ${juzInfo.quarters[qIdx]}
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 pt-1">
+                                <label class="flex flex-col items-center justify-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer active:bg-emerald-50">
+                                    <input type="checkbox" data-qstep="${qIdx}-memorized" class="custom-checkbox" ${qData.memorized ? "checked" : ""} onchange="toggleQuarterStep(${qIdx}, 'memorized', this.checked)">
+                                    <span class="text-[11px] font-bold text-slate-700">حفظ جديد</span>
+                                </label>
+                                <label class="flex flex-col items-center justify-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer active:bg-emerald-50">
+                                    <input type="checkbox" data-qstep="${qIdx}-anchored" class="custom-checkbox" ${qData.anchored ? "checked" : ""} onchange="toggleQuarterStep(${qIdx}, 'anchored', this.checked)">
+                                    <span class="text-[11px] font-bold text-slate-700">تثبيت وصلاة</span>
+                                </label>
+                                <label class="flex flex-col items-center justify-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer active:bg-emerald-50">
+                                    <input type="checkbox" data-qstep="${qIdx}-reviewed" class="custom-checkbox" ${qData.reviewed ? "checked" : ""} onchange="toggleQuarterStep(${qIdx}, 'reviewed', this.checked)">
+                                    <span class="text-[11px] font-bold text-slate-700">ربط ومراجعة</span>
+                                </label>
+                            </div>
+                        </div>
                     `;
-                }
-                routineHtml += `
-                    <tr class="hover:bg-slate-50/80 transition">
-                        <td class="py-2.5 px-3 border border-slate-200 text-right font-bold text-slate-800 bg-slate-50">${WEEK_LABELS[w].title}</td>
-                        ${cells}
-                    </tr>
+                });
+
+                mobileCardsHtml += `
+                    <div class="bg-emerald-50/60 rounded-2xl p-3 border border-emerald-200/80 space-y-2.5">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="font-bold text-emerald-950 text-sm">${WEEK_LABELS[w].title}</span>
+                            <span class="text-xs font-medium text-emerald-800 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200">${WEEK_LABELS[w].sub}</span>
+                        </div>
+                        ${mobileWeekQuartersHtml}
+                    </div>
                 `;
             }
-            routineBody.innerHTML = routineHtml;
+
+            tbody.innerHTML = desktopRowsHtml;
+            mobileContainer.innerHTML = mobileCardsHtml;
+
+            // 2. بناء جدول سطح المكتب + بطاقات الهواتف للانضباط الأسبوعي
+            const routineBody = document.getElementById("routineTableBody");
+            const mobileRoutineContainer = document.getElementById("mobileRoutineContainer");
+            let desktopRoutineHtml = "";
+            let mobileRoutineHtml = "";
+
+            for (let w = 0; w < 4; w++) {
+                let desktopCells = "";
+                let mobileDaysGrid = "";
+
+                for (let d = 0; d < 7; d++) {
+                    const isHifzDay = ROUTINE_TASKS[d].isHifz;
+                    const checked = rec.routine[w][d];
+
+                    desktopCells += `
+                        <td class="py-2.5 px-2 border border-slate-200 ${isHifzDay ? "bg-emerald-50/70" : ""}">
+                            <input type="checkbox" data-routine="${w}-${d}" class="custom-checkbox" ${checked ? "checked" : ""} onchange="toggleRoutineCell(${w}, ${d}, this.checked)">
+                        </td>
+                    `;
+
+                    mobileDaysGrid += `
+                        <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition ${isHifzDay ? "bg-emerald-50/80 border-emerald-200" : "bg-slate-50/80 border-slate-200/80"}">
+                            <div>
+                                <div class="text-xs font-bold ${isHifzDay ? "text-emerald-950" : "text-slate-800"}">${ROUTINE_TASKS[d].day}</div>
+                                <div class="text-[11px] ${isHifzDay ? "text-emerald-800 font-semibold" : "text-slate-500"}">${ROUTINE_TASKS[d].task}</div>
+                            </div>
+                            <input type="checkbox" data-routine="${w}-${d}" class="custom-checkbox" ${checked ? "checked" : ""} onchange="toggleRoutineCell(${w}, ${d}, this.checked)">
+                        </label>
+                    `;
+                }
+
+                desktopRoutineHtml += `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-2.5 px-3 border border-slate-200 text-right font-bold text-slate-800 bg-slate-50">${WEEK_LABELS[w].title}</td>
+                        ${desktopCells}
+                    </tr>
+                `;
+
+                mobileRoutineHtml += `
+                    <details class="group bg-white rounded-xl border border-slate-200 overflow-hidden" ${w === 0 ? "open" : ""}>
+                        <summary class="flex items-center justify-between px-4 py-3 bg-slate-50 font-bold text-sm text-emerald-950 cursor-pointer list-none">
+                            <span>${WEEK_LABELS[w].title} (${WEEK_LABELS[w].sub})</span>
+                            <span class="text-xs text-emerald-700 group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-slate-100">
+                            ${mobileDaysGrid}
+                        </div>
+                    </details>
+                `;
+            }
+
+            routineBody.innerHTML = desktopRoutineHtml;
+            mobileRoutineContainer.innerHTML = mobileRoutineHtml;
 
             updateProgressUI();
         }
 
-        // إدارة نافذة تأكيد المسح
+        // توليد وتحميل ملف PDF بمقاس A4 صفحة واحدة بالضبط
+        async function downloadSinglePagePDF() {
+            const btn = document.getElementById("downloadPdfBtn");
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>جاري التجهيز...</span>`;
+
+            try {
+                const juzInfo = QURAN_JUZ_DATA.find(j => j.id === appState.currentJuz);
+                const rec = getCurrentJuzRecord();
+                const holderName = (appState.memorizerName || "").trim();
+                const monthName = (rec.month || "").trim();
+
+                // حساب الإنجاز
+                let completedSteps = 0;
+                rec.quarters.forEach(q => {
+                    if (q.memorized) completedSteps++;
+                    if (q.anchored) completedSteps++;
+                    if (q.reviewed) completedSteps++;
+                });
+                const pct = Math.round((completedSteps / 24) * 100);
+
+                // بناء صفوف الأرباع لقالب A4
+                let a4QuartersRows = "";
+                for (let w = 0; w < 4; w++) {
+                    [w * 2, w * 2 + 1].forEach((qIdx, subIdx) => {
+                        const qData = rec.quarters[qIdx];
+                        const isFirst = subIdx === 0;
+                        const topBorder = (w > 0 && isFirst) ? "border-top: 2px solid #0f5132;" : "";
+                        a4QuartersRows += `
+                            <tr>
+                                ${isFirst ? `<td rowspan="2" style="background:#f0fdf4;color:#0f5132;font-weight:700;text-align:center;width:13%;${topBorder}">${WEEK_LABELS[w].title}<br><span style="font-weight:400;font-size:8pt;">(${WEEK_LABELS[w].sub})</span></td>` : ""}
+                                <td style="text-align:center;font-weight:700;width:9%;${topBorder}">الربع ${qIdx + 1}</td>
+                                <td style="font-family:'Amiri',serif;font-size:11pt;color:#0f172a;${topBorder}">${juzInfo.quarters[qIdx]}</td>
+                                <td style="text-align:center;width:12%;color:#334155;${topBorder}">${qData.day || "—"}</td>
+                                <td style="text-align:center;width:9%;${topBorder}"><span class="a4-check ${qData.memorized ? "checked" : ""}">${qData.memorized ? "✓" : ""}</span></td>
+                                <td style="text-align:center;width:10%;${topBorder}"><span class="a4-check ${qData.anchored ? "checked" : ""}">${qData.anchored ? "✓" : ""}</span></td>
+                                <td style="text-align:center;width:10%;${topBorder}"><span class="a4-check ${qData.reviewed ? "checked" : ""}">${qData.reviewed ? "✓" : ""}</span></td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                // بناء صفوف الانضباط الأسبوعي لقالب A4
+                let a4RoutineRows = "";
+                for (let w = 0; w < 4; w++) {
+                    let cells = "";
+                    for (let d = 0; d < 7; d++) {
+                        const isHifz = (d === 0 || d === 2);
+                        const isChecked = rec.routine[w][d];
+                        cells += `<td style="text-align:center;${isHifz ? "background:#ecfdf5;" : ""}"><span class="a4-check ${isChecked ? "checked" : ""}">${isChecked ? "✓" : ""}</span></td>`;
+                    }
+                    a4RoutineRows += `
+                        <tr>
+                            <td style="font-weight:700;background:#f8fafc;text-align:right;padding-right:8px;">${WEEK_LABELS[w].title}</td>
+                            ${cells}
+                        </tr>
+                    `;
+                }
+
+                const wrapper = document.getElementById("pdf-export-wrapper");
+                wrapper.innerHTML = `
+                    <div class="a4-sheet" id="a4SheetTarget">
+                        <!-- الترويسة -->
+                        <div style="border-bottom:2.5px solid #0f5132;padding-bottom:8px;display:flex;justify-content:space-between;align-items:flex-end;">
+                            <div>
+                                <div style="font-family:'Amiri',serif;font-size:20pt;font-weight:700;color:#0f5132;line-height:1.2;">بطاقة المتابعة الشهرية لحفظ القرآن الكريم</div>
+                                <div style="font-size:9.5pt;color:#475569;margin-top:2px;">الخطة: حفظ جزء كامل (8 أرباع) شهريًا بمعدل ربعين في الأسبوع</div>
+                            </div>
+                            <table style="border-collapse:collapse;font-size:9pt;">
+                                <tr>
+                                    <td style="background:#ecfdf5;color:#0f5132;font-weight:700;padding:3px 8px;border:1px solid #cbd5e1;">اسم الحافظ:</td>
+                                    <td style="padding:3px 10px;border:1px solid #cbd5e1;font-weight:700;min-width:130px;">${holderName || "........................................"}</td>
+                                </tr>
+                                <tr>
+                                    <td style="background:#ecfdf5;color:#0f5132;font-weight:700;padding:3px 8px;border:1px solid #cbd5e1;">الجزء / السور:</td>
+                                    <td style="padding:3px 10px;border:1px solid #cbd5e1;font-weight:700;">${juzInfo.name}</td>
+                                </tr>
+                                <tr>
+                                    <td style="background:#ecfdf5;color:#0f5132;font-weight:700;padding:3px 8px;border:1px solid #cbd5e1;">الشهر / الإنجاز:</td>
+                                    <td style="padding:3px 10px;border:1px solid #cbd5e1;">${monthName || ".................."} &nbsp;|&nbsp; <strong style="color:#0f5132;">${pct}%</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- القسم الأول: جدول الأرباع الثمانية -->
+                        <div>
+                            <div style="font-size:11pt;font-weight:700;color:#0f5132;margin-bottom:4px;display:flex;justify-content:space-between;">
+                                <span>أولًا: جدول إنجاز أرباع الجزء الثمانية (${juzInfo.surahs})</span>
+                                <span style="font-size:8.5pt;font-weight:400;color:#64748b;">24 مرحلة إتقان</span>
+                            </div>
+                            <table class="a4-table" style="font-size:8.8pt;">
+                                <thead>
+                                    <tr style="background:#0f5132;color:#ffffff;">
+                                        <th style="border-color:#0f5132;text-align:center;">الأسبوع</th>
+                                        <th style="border-color:#0f5132;text-align:center;">الربع</th>
+                                        <th style="border-color:#0f5132;text-align:right;">مطلع الربع وموضعه في المصحف</th>
+                                        <th style="border-color:#0f5132;text-align:center;">يوم الحفظ</th>
+                                        <th style="border-color:#0f5132;text-align:center;">حفظ جديد</th>
+                                        <th style="border-color:#0f5132;text-align:center;">تثبيت وصلاة</th>
+                                        <th style="border-color:#0f5132;text-align:center;">ربط ومراجعة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${a4QuartersRows}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- القسم الثاني: بطاقة الانضباط الأسبوعي -->
+                        <div>
+                            <div style="font-size:11pt;font-weight:700;color:#0f5132;margin-bottom:4px;display:flex;justify-content:space-between;">
+                                <span>ثانيًا: بطاقة الانضباط الأسبوعي (المتابعة اليومية لـ 7 أيام)</span>
+                                <span style="font-size:8.5pt;font-weight:400;color:#64748b;">الأيام المظللة للحفظ الجديد</span>
+                            </div>
+                            <table class="a4-table" style="font-size:8.5pt;">
+                                <thead>
+                                    <tr style="background:#f1f5f9;color:#0f5132;">
+                                        <th style="text-align:right;width:16%;">الأسبوع</th>
+                                        <th style="background:#dcfce7;text-align:center;">اليوم 1<br><span style="font-weight:400;font-size:7.5pt;">حفظ الربع 1</span></th>
+                                        <th style="text-align:center;">اليوم 2<br><span style="font-weight:400;font-size:7.5pt;">تثبيت + استماع</span></th>
+                                        <th style="background:#dcfce7;text-align:center;">اليوم 3<br><span style="font-weight:400;font-size:7.5pt;">حفظ الربع 2</span></th>
+                                        <th style="text-align:center;">اليوم 4<br><span style="font-weight:400;font-size:7.5pt;">ربط الربعين</span></th>
+                                        <th style="text-align:center;">اليوم 5<br><span style="font-weight:400;font-size:7.5pt;">مراجعة قريبة</span></th>
+                                        <th style="text-align:center;">اليوم 6<br><span style="font-weight:400;font-size:7.5pt;">مراجعة قديمة</span></th>
+                                        <th style="text-align:center;">اليوم 7<br><span style="font-weight:400;font-size:7.5pt;">تفقد وتلاوة</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${a4RoutineRows}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- القسم الثالث: التقييم الختامي -->
+                        <div>
+                            <div style="font-size:11pt;font-weight:700;color:#0f5132;margin-bottom:4px;">ثالثًا: التقييم الختامي وملاحظات التثبيت</div>
+                            <table class="a4-table" style="font-size:8.8pt;">
+                                <tr>
+                                    <th style="background:#f8fafc;color:#0f5132;text-align:right;width:25%;">تسميع الجزء كاملًا غيبًا:</th>
+                                    <td>
+                                        <span style="margin-left:18px;"><span class="a4-check ${rec.rating === "excellent" ? "checked" : ""}">${rec.rating === "excellent" ? "✓" : ""}</span> متقن تمامًا</span>
+                                        <span style="margin-left:18px;"><span class="a4-check ${rec.rating === "good" ? "checked" : ""}">${rec.rating === "good" ? "✓" : ""}</span> جيد (يحتاج تثبيتًا)</span>
+                                        <span><span class="a4-check ${rec.rating === "repeat" ? "checked" : ""}">${rec.rating === "repeat" ? "✓" : ""}</span> يُعاد تسميعه</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th style="background:#f8fafc;color:#0f5132;text-align:right;height:36px;">مواضع المتشابهات والتردد:</th>
+                                    <td style="color:#334155;">${rec.notes ? rec.notes.replace(/\n/g, " — ") : ""}</td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- التذييل -->
+                        <div style="border-top:1px solid #cbd5e1;padding-top:5px;display:flex;justify-content:space-between;font-size:8pt;color:#64748b;">
+                            <span>قاعدة الانتقال: لا تبدأ في جزء الشهر الجديد إلا بعد سرد أرباع هذا الجزء الثمانية متتالية غيبًا.</span>
+                            <span>مصحف المدينة المنورة (صفحة 1 من 1)</span>
+                        </div>
+                    </div>
+                `;
+
+                const targetElement = document.getElementById("a4SheetTarget");
+                const safeName = holderName ? `_${holderName.replace(/\s+/g, "_")}` : "";
+                const fileName = `خطة_حفظ_الجزء_${juzInfo.id}${safeName}.pdf`;
+
+                const opt = {
+                    margin: 0,
+                    filename: fileName,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: {
+                        scale: 2,
+                        useCORS: true,
+                        letterRendering: false,
+                        width: 794,
+                        height: 1122,
+                        windowWidth: 794
+                    },
+                    jsPDF: {
+                        unit: 'px',
+                        format: [794, 1122],
+                        orientation: 'portrait'
+                    }
+                };
+
+                await html2pdf().set(opt).from(targetElement).save();
+                wrapper.innerHTML = "";
+                showToast("تم حفظ ملف PDF (صفحة A4 واحدة) بنجاح");
+            } catch (error) {
+                console.error("فشل توليد PDF:", error);
+                showToast("حدث خطأ أثناء تجهيز الملف، يرجى المحاولة مرة أخرى");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        // إدارة نوافذ التأكيد والنسخ الاحتياطي
         function openResetModal() {
             const juzInfo = QURAN_JUZ_DATA.find(j => j.id === appState.currentJuz);
             document.getElementById("modalJuzName").textContent = juzInfo.name;
@@ -1087,9 +1429,63 @@
             populateJuzSelector();
             renderCurrentJuz();
             closeResetModal();
+            showToast("تمت إعادة ضبط بيانات الجزء الحالي");
         }
 
-        // تشغيل التطبيق عند اكتمال تحميل الصفحة
+        function openBackupModal() {
+            const modal = document.getElementById("backupModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeBackupModal() {
+            const modal = document.getElementById("backupModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function exportBackupJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+            const downloadAnchor = document.createElement("a");
+            downloadAnchor.setAttribute("href", dataStr);
+            const dateTag = new Date().toISOString().slice(0, 10);
+            downloadAnchor.setAttribute("download", `نسخة_احتياطية_حفظ_القرآن_${dateTag}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            closeBackupModal();
+            showToast("تم تصدير النسخة الاحتياطية بنجاح");
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && typeof imported === "object" && imported.juzRecords) {
+                        appState = {
+                            memorizerName: imported.memorizerName || "",
+                            currentJuz: imported.currentJuz || 1,
+                            juzRecords: imported.juzRecords
+                        };
+                        persistState();
+                        populateJuzSelector();
+                        renderCurrentJuz();
+                        closeBackupModal();
+                        showToast("تم استيراد البيانات بنجاح");
+                    } else {
+                        showToast("صيغة الملف غير صالحة");
+                    }
+                } catch (err) {
+                    showToast("تعذر قراءة ملف النسخة الاحتياطية");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
         window.addEventListener("DOMContentLoaded", () => {
             loadState();
             populateJuzSelector();
